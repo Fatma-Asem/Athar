@@ -1647,12 +1647,20 @@ function stFill(o,t){
   set("st-tot",stN(o.tot&&o.tot.count));set("st-w",stN(o.w&&o.w.count));set("st-m",stN(o.m&&o.m.count));
   set("stt",t?"آخر تحديث: "+new Date(t).toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}):"");
 }
-async function loadStats(){
-  const td=new Date().toISOString().slice(0,10),jobs={tot:["TOTAL",""],today:["TOTAL","?start="+td+"&end="+td],w:["TOTAL","?start=week"],m:["TOTAL","?start=month"],inst:["install",""]},o={};
-  const b=$("stref");if(b){b.disabled=true;b.textContent="جارٍ التحديث…"}
-  await Promise.all(Object.entries(jobs).map(async([k,j])=>{try{o[k]=await gcGet(j[0],j[1])}catch(e){o[k]=null}}));
+const gcNum=r=>r?parseInt(String(r.count).replace(/[^\d]/g,""),10)||0:-1;
+/* بنسأل عن إجمالي الموقع وعن مسار الصفحة نفسها، ونأخذ الأكبر (مسار صفحة التطبيق هو اللي بيتسجّل عليه كل الزيارات) */
+async function gcBoth(q){
+  const P=location.pathname||"/",r=await Promise.all(["TOTAL",P].map(p=>gcGet(p,q).catch(()=>null)));
+  return gcNum(r[1])>gcNum(r[0])?r[1]:r[0];
+}
+async function loadStats(silent){
+  const td=new Date().toLocaleDateString("sv-SE"),o={},dbg=[];
+  const jobs={tot:()=>gcBoth(""),today:()=>gcBoth("?start="+td+"&end="+td),w:()=>gcBoth("?start=week"),m:()=>gcBoth("?start=month"),inst:()=>gcGet("install","")};
+  const b=$("stref");if(b&&!silent){b.disabled=true;b.textContent="جارٍ التحديث…"}
+  await Promise.all(Object.entries(jobs).map(async([k,f])=>{try{o[k]=await f()}catch(e){o[k]=null}dbg.push(k+"="+(o[k]?o[k].count+"/"+(o[k].count_unique==null?"-":o[k].count_unique):"x"))}));
   if(view!=="doc"||viewArg!=="stats")return;
-  if(b){b.disabled=false;b.textContent="تحديث الأرقام"}
+  if(b&&!silent){b.disabled=false;b.textContent="تحديث الأرقام"}
+  const d=$("std");if(d)d.textContent=location.pathname+" · "+dbg.join(" · ");
   const ok=o.tot||o.today;
   if(ok){lsSet("mushaf:stats",{t:Date.now(),o:o});stFill(o,Date.now());$("stm").style.display="none"}
   else{const c=lsGet("mushaf:stats",null);if(c)stFill(c.o,c.t);$("stm").style.display=""}
@@ -1662,14 +1670,16 @@ function statsHTML(){
   return '<div class="doc"><h1>إحصائيات التطبيق</h1><p class="dmeta">أرقام مجهولة الهوية، من غير كوكيز</p>'
    +'<div class="stgrid"><div class="stc"><b id="st-today">—</b><span>زيارات اليوم</span></div><div class="stc"><b id="st-uniq">—</b><span>إجمالي الزوّار</span></div><div class="stc"><b id="st-inst">—</b><span>ثبّتوا التطبيق</span></div></div>'
    +'<p class="dmeta" id="stm" style="display:none">تعذّر جلب الأرقام الآن. تأكدي من الاتصال، ومن تفعيل «Allow adding visitor counts» في إعدادات GoatCounter.</p>'
-   +'<details class="dcard"><summary>تفاصيل أكثر</summary><div class="strow"><span>إجمالي الزيارات</span><b id="st-tot">—</b></div><div class="strow"><span>آخر ٧ أيام</span><b id="st-w">—</b></div><div class="strow"><span>آخر شهر</span><b id="st-m">—</b></div><div class="strow"><span>اللوحة الكاملة</span><a href="'+gcBase()+'" target="_blank" rel="noopener">فتح GoatCounter</a></div></details>'
+   +'<details class="dcard"><summary>تفاصيل أكثر</summary><div class="strow"><span>إجمالي الزيارات</span><b id="st-tot">—</b></div><div class="strow"><span>آخر ٧ أيام</span><b id="st-w">—</b></div><div class="strow"><span>آخر شهر</span><b id="st-m">—</b></div><div class="strow"><span>اللوحة الكاملة</span><a href="'+gcBase()+'" target="_blank" rel="noopener">فتح GoatCounter</a></div><p class="dmeta" id="std" style="direction:ltr;text-align:left;word-break:break-all;margin:8px 0"></p></details>'
    +'<button class="cta2" id="stref" type="button">تحديث الأرقام</button><p class="dmeta" id="stt" style="text-align:center;margin-top:var(--s2)"></p></div>';
 }
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&GC&&view==="doc"&&viewArg==="stats")loadStats(true)});
 function renderDoc(k){
   const head='<div class="dhead"><button class="iconbtn" data-a="back" aria-label="رجوع">'+IC.back+'</button><h3 class="cal">أثر</h3><span style="width:44px;height:44px"></span></div>';
   if(k==="stats"){
     $("v-det").innerHTML=head+statsHTML();
-    if(GC){const c=lsGet("mushaf:stats",null);if(c)stFill(c.o,c.t);$("stref").onclick=loadStats;loadStats()}
+    if(GC){const c=lsGet("mushaf:stats",null);if(c)stFill(c.o,c.t);$("stref").onclick=()=>loadStats();loadStats();
+      clearInterval(window._stT);window._stT=setInterval(()=>{if(view==="doc"&&viewArg==="stats"){if(!document.hidden)loadStats(true)}else clearInterval(window._stT)},30000)}
     return;
   }
   if(!DOCS[k]){go("more");return}
