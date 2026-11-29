@@ -402,9 +402,12 @@ body.zen .page{max-height:2400px}
 .taf h3{font-size:1.05em;margin:1em 0 .4em;color:var(--primary)}
 .taf q{quotes:none;color:var(--primary);font-weight:600}
 .taf small{font-size:.78em;opacity:.7}
-.tl{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
-.tlh{margin-bottom:8px}
-.tlb{display:flex;gap:8px;flex-wrap:wrap}
+#tlbox{position:sticky;top:0;z-index:3;background:var(--bg);padding:4px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.tlb{display:flex;gap:8px;margin-bottom:6px}
+.tls{margin:2px 0 0}
+.tgh{margin:1.2em 0 .3em;color:var(--primary);font-size:1em}
+.w{border-radius:4px;transition:background .12s}
+.w.on{background:var(--line);background:color-mix(in srgb,var(--primary) 28%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 28%,transparent)}
 .tlb .btn{flex:1;min-width:84px}
 /* زر وضع التركيز: ثابت في ركن الشمال فوق، أيقونته بتتغير (دخول / خروج) */
 #zx{display:none;position:fixed;top:8px;left:8px;z-index:60;width:34px;height:34px;padding:0;border-radius:50%;place-items:center;background:var(--surface);color:var(--primary);border:1px solid var(--line);box-shadow:0 2px 8px var(--psh);opacity:.75;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -766,8 +769,8 @@ window.addEventListener("resize",zxPos);setInterval(zxPos,250);setTimeout(zxPos,
 function zxLabel(){const z=document.body.classList.contains("zen"),b=document.getElementById("zx");if(b){const t=z?"الخروج من وضع التركيز":"الدخول في وضع التركيز";b.setAttribute("aria-label",t);b.title=t}}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#zx")){e.preventDefault();if(document.body.classList.contains("zen"))exitZen();else toggleZen();zxLabel();setTimeout(zxLabel,100)}});
 let x0=null,y0=0,lx=0,ly=0,lp=null,fired=false;
-/* قلب الصفحة بالسحب: نفس اتجاه الأسهم، يسار = الصفحة التالية، يمين = الصفحة السابقة */
-function swipeEnd(){const d=lx-x0,dy=ly-y0;x0=null;if(fired)return false;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(dy)*1.2){learn("sw");d<0?show(cur+1,1):show(cur-1,-1);return true}return false}
+/* قلب الصفحة بالسحب: من اليسار لليمين = الصفحة التالية، ومن اليمين لليسار = الصفحة السابقة */
+function swipeEnd(){const d=lx-x0,dy=ly-y0;x0=null;if(fired)return false;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(dy)*1.2){learn("sw");d>0?show(cur+1,1):show(cur-1,-1);return true}return false}
 stage.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;lx=x0;ly=y0;fired=false;
   const ay=e.target.closest(".ay");if(ay&&!e.target.closest(".ayno")){lp=setTimeout(()=>{fired=true;try{navigator.vibrate(20)}catch(_){}learn("lp");openCard(ay.dataset.k)},550)}});
 stage.addEventListener("pointermove",e=>{lx=e.clientX;ly=e.clientY;if(lp&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10)){clearTimeout(lp);lp=null}});
@@ -937,13 +940,13 @@ function pick(title,opts,cur,cb){
 const closePk=()=>$("pk").classList.remove("open");
 $("pkl").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;const f=pkCb;closePk();if(f)f(b.dataset.v)});
 $("pkc").onclick=closePk;$("pk").addEventListener("click",e=>{if(e.target===$("pk"))closePk()});
-const TF=[["L:saddi","السعدي"],["L:kathir","ابن كثير"],["L:tabari","الطبري"],["L:qurtubi","القرطبي"],["ar.jalalayn","الجلالين"]];
+const TF=[["L:saddi","السعدي"],["L:tabari","الطبري"],["L:qurtubi","القرطبي"]];
 const RC=[["ar.alafasy","مشاري العفاسي"],["ar.abdurrahmaansudais","عبد الرحمن السديس"],["ar.saoodshuraym","سعود الشريم"],["ar.mahermuaiqly","ماهر المعيقلي"],["ar.hudhaify","علي الحذيفي"],["ar.ahmedajamy","أحمد العجمي"],["ar.muhammadayyoub","محمد أيوب"],["ar.muhammadjibreel","محمد جبريل"],["ar.shaatree","أبو بكر الشاطري"],["ar.hanirifai","هاني الرفاعي"],["ar.abdullahbasfar","عبد الله بصفر"],["ar.husary","الحصري"],["ar.husarymujawwad","الحصري (مجوّد)"],["ar.minshawi","المنشاوي"],["ar.minshawimujawwad","المنشاوي (مجوّد)"],["ar.abdulbasitmurattal","عبد الباسط (مرتل)"]];
 const TR=[["en.sahih","English"],["fr.hamidullah","Français"],["tr.diyanet","Türkçe"]];
 const S=Object.assign({tf:"L:saddi",rc:"ar.alafasy",tr:"en.sahih",sp:1,rp:0},lsGet("mushaf:set",{}));
-if(S.tf==="ar.qurtubi")S.tf="L:qurtubi";else if(S.tf==="ar.muyassar"||S.tf==="L:muyassar"||S.tf==="L:basit")S.tf="L:saddi";
+if(S.tf==="ar.qurtubi")S.tf="L:qurtubi";if(!TF.some(o=>o[0]===S.tf))S.tf="L:saddi";
 /* التفاسير المحلية (ملفات مقسّمة داخل مجلد tafsir) */
-const TMAN={"qurtubi":[[1,2],[3,6],[7,17],[18,34],[35,74],[75,114]],"saddi":[[1,114]],"tabari":[[1,1],[2,2],[3,4],[5,7],[8,16],[17,32],[33,74],[75,114]],"kathir":[[1,3],[4,8],[9,25],[26,59],[60,114]]};
+const TMAN={"qurtubi":[[1,2],[3,6],[7,17],[18,34],[35,74],[75,114]],"saddi":[[1,114]],"tabari":[[1,1],[2,2],[3,4],[5,7],[8,16],[17,32],[33,74],[75,114]]};
 const TCH={};
 function tafChunk(id,s){
   const m=(TMAN[id]||[]).find(r=>s>=r[0]&&s<=r[1]);if(!m)return Promise.reject(new Error("tafsir"));
@@ -959,78 +962,96 @@ function tafChunk(id,s){
 async function tafFor(id,s,n){const d=await tafChunk(id,s);return((d&&d[s])||[]).find(g=>n>=g[0]&&n<=g[1])||null}
 async function tafAll(id,s){const d=await tafChunk(id,s);return(d&&d[s])||[]}
 
-/* الاستماع للتفسير (قراءة صوتية بصوت الجهاز العربي) */
+/* الاستماع للتفسير: بيقرأ الكلمات المكتوبة كلمة كلمة مع تظليل الكلمة الجارية (للآية أو الصفحة فقط) */
 const TT={on:false,id:0,lab:"",err:"",rate:0.95};
-function ttsText(h){
-  return h.replace(/<small>[\s\S]*?<\/small>/g,"").replace(/<\/(p|h3)>/g,"\n").replace(/<br\s*\/?>/g,"\n").replace(/<[^>]+>/g," ")
-    .replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")
-    .replace(/ﷺ/g,"صلى الله عليه وسلم").replace(/[﴿﴾\u0640]/g," ");
-}
-function ttsChunks(t){
-  const out=[];
-  t.split(/\n+/).forEach(par=>{
-    par=par.replace(/\s+/g," ").trim();if(!par)return;
-    let cur="";
-    par.replace(/([\.،؛:!؟\?])\s+/g,"$1\u0001").split("\u0001").forEach(sn=>{
-      const w=sn.split(" ");
-      w.forEach(x=>{
-        if(cur&&(cur.length+x.length+1>180)){out.push(cur);cur=x}else cur=cur?cur+" "+x:x;
-      });
-      if(cur.length>90){out.push(cur);cur=""}
+let TM="a",TW=[],TWon=null;
+function wrapWords(root){
+  const ws=[],nodes=[],wk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>(n.nodeValue.trim()&&!(n.parentElement&&n.parentElement.closest("small")))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+  while(wk.nextNode())nodes.push(wk.currentNode);
+  nodes.forEach(n=>{
+    const f=document.createDocumentFragment();
+    n.nodeValue.split(/(\s+)/).forEach(pt=>{
+      if(!pt)return;
+      if(/^\s+$/.test(pt)){f.appendChild(document.createTextNode(pt));return}
+      const sp=document.createElement("span");sp.className="w";sp.textContent=pt;f.appendChild(sp);ws.push(sp);
     });
-    if(cur)out.push(cur);
+    n.parentNode.replaceChild(f,n);
   });
-  return out;
+  return ws;
 }
+const spk=t=>t.replace(/ﷺ/g,"صلى الله عليه وسلم").replace(/[﴿﴾\u0640{}\[\]()«»"“”]/g,"").trim();
 function ttsVoice(){try{return speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}catch(e){return null}}
-function ttsSpeak(txt){
+function wScroller(el){let p=el.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowY;if((o==="auto"||o==="scroll")&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return null}
+function wMark(i){
+  if(TWon){TWon.classList.remove("on");TWon=null}
+  const el=TW[i];if(!el)return;
+  el.classList.add("on");TWon=el;
+  const sc=wScroller(el);
+  if(sc){const r=el.getBoundingClientRect(),q=sc.getBoundingClientRect();if(r.top<q.top+80||r.bottom>q.bottom-30)sc.scrollTop+=r.top-(q.top+q.height*0.4)}
+}
+function ttsPlan(from){
+  const out=[];let c=null;
+  for(let i=from;i<TW.length;i++){
+    const t=spk(TW[i].textContent);if(!t)continue;
+    if(!c)c={idx:[],offs:[],txt:""};
+    c.offs.push(c.txt.length+(c.txt?1:0));c.txt+=(c.txt?" ":"")+t;c.idx.push(i);
+    if(/[\.،؛:!؟\?]$/.test(t)||c.idx.length>=14||c.txt.length>=170){out.push(c);c=null}
+  }
+  if(c)out.push(c);return out;
+}
+function ttsSpeak(c,my){
   return new Promise(res=>{
-    let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};
-    const tm=setTimeout(fin,Math.max(8000,txt.length*160));
+    let done=false,got=false,k=-1,iv=null,t0=null;
+    const tm=setTimeout(()=>fin(),Math.max(8000,c.txt.length*220));
+    const fin=()=>{if(done)return;done=true;clearTimeout(tm);clearTimeout(t0);clearInterval(iv);res()};
+    const set=j=>{if(j!==k&&my===TT.id){k=j;wMark(c.idx[j])}};
     try{
-      const u=new SpeechSynthesisUtterance(txt);u.lang="ar-SA";const v=ttsVoice();if(v)u.voice=v;u.rate=TT.rate;
-      u.onend=fin;u.onerror=e=>{if(e&&(e.error==="language-unavailable"||e.error==="synthesis-unavailable"||e.error==="not-allowed"))TT.err=e.error;fin()};
+      const u=new SpeechSynthesisUtterance(c.txt);u.lang="ar-SA";const v=ttsVoice();if(v)u.voice=v;u.rate=TT.rate;
+      u.onstart=()=>{
+        set(0);
+        /* لو الجهاز ما بيبعتش أحداث الكلمات، نتتبّع الكلمات بتقدير الزمن */
+        t0=setTimeout(()=>{
+          if(got||done)return;
+          const per=c.idx.map((_,x)=>((c.offs[x+1]!==undefined?c.offs[x+1]:c.txt.length+1)-c.offs[x])*(78/TT.rate)),st=Date.now();
+          iv=setInterval(()=>{const el=Date.now()-st;let a=0,j=0;for(;j<per.length;j++){a+=per[j];if(el<a)break}set(Math.min(j,per.length-1))},80);
+        },900);
+      };
+      u.onboundary=e=>{if(e.name&&e.name!=="word")return;got=true;clearInterval(iv);let j=0;for(let x=0;x<c.offs.length;x++){if(c.offs[x]<=e.charIndex)j=x;else break}set(j)};
+      u.onend=fin;
+      u.onerror=e=>{if(e&&(e.error==="language-unavailable"||e.error==="synthesis-unavailable"||e.error==="not-allowed"))TT.err=e.error;fin()};
       speechSynthesis.speak(u);
     }catch(e){TT.err="synthesis-unavailable";fin()}
   });
 }
-function ttsStop(){TT.id++;TT.on=false;TT.lab="";try{speechSynthesis.cancel()}catch(e){}ttsUI()}
+function ttsStop(){TT.id++;TT.on=false;TT.lab="";try{speechSynthesis.cancel()}catch(e){}wMark(-1);ttsUI()}
 function ttsUI(){
   const b=$("tlbox");if(!b)return;
   if(!("speechSynthesis" in window)){b.innerHTML='<p class="cap">الاستماع للتفسير غير مدعوم في هذا المتصفح.</p>';return}
-  if(TT.on){b.innerHTML='<div class="tl"><div class="tlb"><button class="btn btn-primary" data-tl="x" type="button">إيقاف الاستماع</button></div><p class="cap">'+(TT.lab||"جارٍ التحضير…")+'</p></div>';return}
-  b.innerHTML='<div class="tl"><div class="cap tlh">استمع للتفسير</div><div class="tlb"><button class="btn btn-primary" data-tl="a" type="button">الآية</button><button class="btn btn-primary" data-tl="p" type="button">الصفحة</button><button class="btn btn-primary" data-tl="s" type="button">السورة</button></div>'+(TT.err?'<p class="cap">لم أجد صوتًا عربيًا على الجهاز. فعّلي أو ثبّتي صوتًا عربيًا من إعدادات الجهاز (إعدادات تحويل النص إلى كلام) ثم أعيدي المحاولة.</p>':"")+'</div>';
+  if(TT.on){b.innerHTML='<div class="tlb"><button class="btn btn-primary" data-tl="x" type="button">إيقاف الاستماع</button></div><p class="cap tls">'+(TT.lab||"")+'</p>';return}
+  b.innerHTML='<div class="tlb"><button class="btn '+(TM==="a"?"btn-primary":"btn-ghost")+'" data-tm="a" type="button">تفسير الآية</button><button class="btn '+(TM==="p"?"btn-primary":"btn-ghost")+'" data-tm="p" type="button">تفسير الصفحة</button></div>'
+    +(TW.length?'<div class="tlb"><button class="btn btn-primary" data-tl="go" type="button">استمع</button></div><p class="cap tls">اضغطي على أي كلمة لتبدأ القراءة منها.</p>':"")
+    +(TT.err?'<p class="cap tls">لم أجد صوتًا عربيًا على الجهاز. فعّلي أو ثبّتي صوتًا عربيًا من إعدادات تحويل النص إلى كلام ثم أعيدي المحاولة.</p>':"");
 }
-async function ttsStart(mode){
-  if(!ck)return;
-  const s=ck.s,n=ck.n,id=S.tf,local=String(id).startsWith("L:"),tid=local?id.slice(2):null;
-  ttsStop();TT.err="";const my=TT.id;TT.on=true;TT.lab="جارٍ التحضير…";cau.pause();au.pause();ttsUI();
-  /* قائمة الآيات المطلوب قراءة تفسيرها */
-  let keys=[];
-  if(mode==="a")keys=[[s,n]];
-  else if(mode==="p"){const seen=new Set();document.querySelectorAll("#stage .ay[data-k]").forEach(el=>{if(seen.has(el.dataset.k))return;seen.add(el.dataset.k);const q=el.dataset.k.split(":").map(Number);keys.push(q)})}
-  else{for(let i=1;i<=C[s-1];i++)keys.push([s,i])}
-  const done=new Set();
-  try{
-    for(const[ks,kn]of keys){
-      if(my!==TT.id)return;
-      let html,from=kn,to=kn;
-      if(local){
-        const g=await tafFor(tid,ks,kn);if(my!==TT.id)return;
-        if(!g)continue;const dk=ks+":"+g[0];if(done.has(dk))continue;done.add(dk);
-        html=g[2];from=g[0];to=g[1];
-      }else{
-        const d=await api("/ayah/"+ks+":"+kn+"/"+id);if(my!==TT.id)return;html=d.text||"";
-      }
-      TT.lab="سورة "+N[ks-1]+" · "+(from===to?"آية "+AR(from):"الآيات "+AR(from)+" – "+AR(to));ttsUI();
-      for(const ch of ttsChunks(ttsText(html))){
-        if(my!==TT.id)return;
-        await ttsSpeak(ch);
-        if(TT.err&&my===TT.id){TT.on=false;ttsUI();return}
-      }
-    }
-  }catch(e){if(my===TT.id){TT.err="";TT.on=false;TT.lab="";const b=$("tlbox");if(b)b.innerHTML='<p class="empty">تعذّر تحميل التفسير. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.</p>';return}}
-  if(my===TT.id){TT.on=false;TT.lab="";ttsUI()}
+async function ttsStart(from){
+  if(!ck||!TW.length)return;
+  ttsStop();TT.err="";const my=TT.id;TT.on=true;TT.lab=TM==="p"?"جارٍ قراءة تفسير الصفحة…":"جارٍ قراءة تفسير الآية…";cau.pause();au.pause();ttsUI();
+  for(const c of ttsPlan(from||0)){
+    if(my!==TT.id)return;
+    await ttsSpeak(c,my);
+    if(TT.err&&my===TT.id){TT.on=false;wMark(-1);ttsUI();return}
+  }
+  if(my===TT.id){TT.on=false;TT.lab="";wMark(-1);ttsUI()}
+}
+async function pageTafHTML(tid){
+  const seen=new Set(),ks=[];
+  document.querySelectorAll("#stage .ay[data-k]").forEach(el=>{if(!seen.has(el.dataset.k)){seen.add(el.dataset.k);ks.push(el.dataset.k.split(":").map(Number))}});
+  const done=new Set();let h='';
+  for(const[s,n]of ks){
+    const g=await tafFor(tid,s,n);if(!g)continue;
+    const dk=s+":"+g[0];if(done.has(dk))continue;done.add(dk);
+    h+='<h4 class="tgh">سورة '+N[s-1]+' · '+(g[0]===g[1]?'آية '+AR(g[0]):'الآيات '+AR(g[0])+' – '+AR(g[1]))+'</h4><div class="taf" dir="rtl">'+g[2]+'</div>';
+  }
+  return h?'<p class="cap">تفسير آيات الصفحة '+AR(cur)+'</p><div class="tafw">'+h+'</div>':'<p class="empty">لا يوجد تفسير لآيات هذه الصفحة في هذا الكتاب.</p>';
 }
 if("speechSynthesis" in window)window.addEventListener("pagehide",()=>{try{speechSynthesis.cancel()}catch(e){}});
 let ck=null,ctab="t",tok=0,cnt=0;
@@ -1054,7 +1075,7 @@ async function cardGo(d){
 function openCard(k,tab){
   const el=document.querySelector('.ay[data-k="'+k+'"]');if(!el)return;
   document.querySelectorAll(".ay.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");
-  const[s,n]=k.split(":").map(Number);ck={k,s,n};const cl=el.cloneNode(true),nb=cl.querySelector(".ayno");if(nb)nb.remove();
+  TM="a";const[s,n]=k.split(":").map(Number);ck={k,s,n};const cl=el.cloneNode(true),nb=cl.querySelector(".ayno");if(nb)nb.remove();
   $("ct").textContent="سورة "+N[s-1]+" · آية "+AR(n);$("cx").innerHTML=cl.innerHTML;const vl=HID&&!el.classList.contains("rv");$("cx").classList.toggle("veil",vl);
   scrollAy(el,true);$("cx").scrollTop=0;$("cprev").disabled=!ayStep(s,n,-1);$("cnext").disabled=!ayStep(s,n,1);
   $("card").classList.add("open");cardTab(tab||(vl?"a":"t"));
@@ -1071,15 +1092,19 @@ async function cardTab(t){
   body.innerHTML='<p class="cap">جارٍ التحميل…</p>';
   try{
     let h,aurl=null;
-    if(t==="t"&&String(S.tf).startsWith("L:")){const g=await tafFor(S.tf.slice(2),ck.s,ck.n);if(my!==tok)return;h=g?(g[0]!==g[1]?'<p class="cap">هذا التفسير يشمل الآيات من '+AR(g[0])+' إلى '+AR(g[1])+'</p>':"")+'<div class="tx taf" dir="rtl">'+g[2]+'</div>':'<p class="empty">لا يوجد في هذا الكتاب تفسير مستقل لهذه الآية.</p>';h+='<div id="tlbox"></div>'}
-    else if(t==="t"||t==="r"){const d=await api("/ayah/"+ck.k+"/"+(t==="t"?S.tf:S.tr));h='<p class="tx" dir="'+(t==="t"?"rtl":"ltr")+'">'+d.text+'</p>'+(t==="t"?'<div id="tlbox"></div>':"")}
+    if(t==="t"){
+      const tid=String(S.tf).slice(2);
+      if(TM==="p")h=await pageTafHTML(tid);
+      else{const g=await tafFor(tid,ck.s,ck.n);h=g?(g[0]!==g[1]?'<p class="cap">هذا التفسير يشمل الآيات من '+AR(g[0])+' إلى '+AR(g[1])+'</p>':"")+'<div class="tafw"><div class="taf" dir="rtl">'+g[2]+'</div></div>':'<p class="empty">لا يوجد في هذا الكتاب تفسير مستقل لهذه الآية.</p>'}
+      if(my!==tok)return;h='<div id="tlbox"></div>'+h}
+    else if(t==="r"){const d=await api("/ayah/"+ck.k+"/"+S.tr);h='<p class="tx" dir="ltr">'+d.text+'</p>'}
     else if(t==="a"){const d=await api("/ayah/"+ck.k+"/"+S.rc);aurl=d.audio;h='<div class="ca"><button class="playbtn" id="cpl" type="button"></button><span class="cap" id="cst"></span></div><button class="btn btn-primary" id="fromhere" type="button" style="margin-top:12px">استمع للسورة من هذه الآية</button>'}
     else{
       if(!CORP&&my===tok)body.innerHTML='<p class="cap">جارٍ تجهيز قاعدة المتشابهات (تُحمَّل مرة واحدة وتُحفظ على جهازك)…</p>'+ctxHint("cd");
       await getCorpus();if(my!==tok)return;
       SIM={res:simFind(ck.k),f:"a",n:25};h=simHTML();
     }
-    if(my===tok){body.innerHTML=h;if(t==="t")ttsUI()}
+    if(my===tok){body.innerHTML=h;if(t==="t"){const w=body.querySelector(".tafw");TW=w?wrapWords(w):[];TWon=null;ttsUI()}}
     if(t==="a"&&my===tok&&aurl){cau.src=aurl;au.pause();cauUI();cau.play().catch(()=>{});$("cpl").onclick=()=>{if(cau.paused){au.pause();cau.play().catch(()=>{})}else cau.pause()}}
   }catch(e){if(my===tok)body.innerHTML='<p class="empty">تعذّر التحميل. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.</p>'}
 }
@@ -1091,7 +1116,9 @@ cpn.addEventListener("pointerup",e=>{if(cx0===null)return;const dx=e.clientX-cx0
 cpn.addEventListener("pointercancel",()=>{cx0=null});
 $("cc").onclick=closeCard;$("card").addEventListener("click",e=>{if(e.target===$("card"))closeCard()});
 $("cbody").addEventListener("click",async e=>{
-  const tl=e.target.closest("[data-tl]");if(tl){if(tl.dataset.tl==="x")ttsStop();else ttsStart(tl.dataset.tl);return}
+  const wd=e.target.closest(".w");if(wd&&!TT.on&&TW.length){ttsStart(TW.indexOf(wd));return}
+  const tm=e.target.closest("[data-tm]");if(tm){TM=tm.dataset.tm;cardTab("t");return}
+  const tl=e.target.closest("[data-tl]");if(tl){if(tl.dataset.tl==="x")ttsStop();else ttsStart(0);return}
   if(e.target.id==="fromhere"){const s=ck.s,n=ck.n;closeCard();playSurah(s,n-1);return}
   const q=e.target.closest("[data-ph]");
   if(q){if(SIM){SIM.ph=SIM.ph===q.dataset.ph?null:q.dataset.ph;$("cbody").innerHTML=simHTML()}return}
@@ -1583,7 +1610,7 @@ const CTXI={
 };
 const CTXT={
  lp:[CTXI.press,"نصيحة","اضغط ضغطة مطوّلة على أي آية لتظهر لك خياراتها: التفسير، والمتشابهات، والاستماع، والترجمة."],
- sw:[CTXI.swipe,"نصيحة","اسحب الصفحة بإصبعك في اتجاه السهم لتقليبها: لليسار للصفحة التالية، ولليمين للصفحة السابقة."],
+ sw:[CTXI.swipe,"نصيحة","اسحب الصفحة من اليسار لليمين للانتقال للصفحة التالية، ومن اليمين لليسار للرجوع للصفحة السابقة."],
  ey:[CTXI.press,"نصيحة","اضغط على أيقونة العين لإخفاء الآيات واختبار حفظك، واضغط على الآية لإظهارها."],
  tj:[CTXI.press,"نصيحة","اضغط على أي حرف ملوّن في وضع التجويد لتعرف حكمه."],
  bm:[CTXI.press,"نصيحة","اضغط على رقم الآية لإضافتها إلى المحفوظات."],
