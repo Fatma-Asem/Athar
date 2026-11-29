@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FDFBF7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="المصحف">
+<meta name="apple-mobile-web-app-title" content="أثر">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("mushaf:theme"));if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <script>
@@ -19,7 +19,7 @@ d.style.cssText="position:fixed;inset:0;z-index:99999;background:#FDFBF7;color:#
 d.innerHTML="<h3>تعذّر عرض الصفحة</h3><p>انسخي الرسالة التالية وأرسليها:</p><pre dir='ltr' style='white-space:pre-wrap;background:#fff;border:1px solid #ccc;padding:12px'>"+(m||"لا يوجد خطأ مسجّل — غالبًا الملف لم يُرفع كاملًا")+"</pre>";
 (document.body||document.documentElement).appendChild(d)},3000)})();
 </script>
-<title>المصحف</title>
+<title>أثر</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -963,7 +963,7 @@ async function tafFor(id,s,n){const d=await tafChunk(id,s);return((d&&d[s])||[])
 async function tafAll(id,s){const d=await tafChunk(id,s);return(d&&d[s])||[]}
 
 /* الاستماع للتفسير: بيقرأ الكلمات المكتوبة كلمة كلمة مع تظليل الكلمة الجارية (للآية أو الصفحة فقط) */
-const TT={on:false,id:0,lab:"",err:"",rate:0.95};
+const TT={on:false,id:0,lab:"",err:"",rate:0.9,voice:null};
 let TM="a",TW=[],TWon=null;
 function wrapWords(root){
   const ws=[],nodes=[],wk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>(n.nodeValue.trim()&&!(n.parentElement&&n.parentElement.closest("small")))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
@@ -980,7 +980,16 @@ function wrapWords(root){
   return ws;
 }
 const spk=t=>t.replace(/ﷺ/g,"صلى الله عليه وسلم").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]/g,"").replace(/[ٱ]/g,"ا").replace(/[﴿﴾\u0640{}\[\]()«»"“”]/g,"").trim();
-function ttsVoice(){try{return speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}catch(e){return null}}
+function ttsVoiceList(){try{return speechSynthesis.getVoices()||[]}catch(e){return[]}}
+function ttsPick(vs){const ar=vs.filter(v=>/^ar([-_]|$)/i.test(v.lang));return ar.find(v=>/ar[-_]SA/i.test(v.lang))||ar[0]||null}
+function ttsVoicesReady(){
+  return new Promise(res=>{
+    const v=ttsVoiceList();if(v.length)return res(v);
+    let t=null;const f=()=>{clearTimeout(t);speechSynthesis.removeEventListener("voiceschanged",f);res(ttsVoiceList())};
+    t=setTimeout(f,1500);speechSynthesis.addEventListener("voiceschanged",f);
+  });
+}
+function ttsVoice(){return TT.voice||null}
 function wScroller(el){let p=el.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowY;if((o==="auto"||o==="scroll")&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return null}
 function wMark(i){
   if(TWon){TWon.classList.remove("on");TWon=null}
@@ -1031,8 +1040,7 @@ function ttsUI(){
   if(!("speechSynthesis" in window)){b.innerHTML='<p class="cap">الاستماع للتفسير غير مدعوم في هذا المتصفح.</p>';return}
   if(TT.on){b.innerHTML='<div class="tlb"><button class="btn btn-primary" data-tl="x" type="button">إيقاف الاستماع</button></div><p class="cap tls">'+(TT.lab||"")+'</p>';return}
   b.innerHTML='<div class="tlb"><button class="btn '+(TM==="a"?"btn-primary":"btn-ghost")+'" data-tm="a" type="button">تفسير الآية</button><button class="btn '+(TM==="p"?"btn-primary":"btn-ghost")+'" data-tm="p" type="button">تفسير الصفحة</button></div>'
-    +(TW.length?'<div class="tlb"><button class="btn btn-primary" data-tl="go" type="button">استمع</button></div><p class="cap tls">اضغطي على أي كلمة لتبدأ القراءة منها.</p>':"")
-    +(TT.err?'<p class="cap tls">'+(TT.err==="silent"||TT.err==="language-unavailable"?"الجهاز لم يبدأ القراءة. تأكدي أن صوت الوسائط غير مكتوم، وأن صوتًا عربيًا مثبّت في إعدادات الجهاز (تحويل النص إلى كلام، Google). ثم أعيدي المحاولة.":"تعذّر تشغيل الصوت على هذا الجهاز ("+TT.err+").")+'</p>':"");
+    +(TT.err?'<p class="cap tls">'+(TT.err==="novoice"?"الجهاز مفيهوش صوت عربي، عشان كده بيقرأ الكلام غلط. ثبّتي صوت عربي من: إعدادات الجهاز ← تحويل النص إلى كلام ← محرك Google ← تثبيت بيانات الصوت ← العربية. وبعدها أعيدي المحاولة.":TT.err==="silent"||TT.err==="language-unavailable"?"الجهاز لم يبدأ القراءة. تأكدي أن صوت الوسائط غير مكتوم، وأن صوتًا عربيًا مثبّت في إعدادات الجهاز (تحويل النص إلى كلام، Google). ثم أعيدي المحاولة.":"تعذّر تشغيل الصوت على هذا الجهاز ("+TT.err+").")+'</p>':"");
 }
 async function ttsStart(from){
   if(!ck||!TW.length)return;
@@ -1043,6 +1051,12 @@ async function ttsStart(from){
     if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await new Promise(r=>setTimeout(r,250));if(my!==TT.id)return}
     speechSynthesis.resume();
   }catch(e){}
+  /* لازم صوت عربي: لو الجهاز مفيهوش، الصوت التاني بيقرأ الكلام غلط */
+  let vs=ttsVoiceList();if(!vs.length)vs=await ttsVoicesReady();
+  if(my!==TT.id)return;
+  TT.voice=ttsPick(vs);
+  if(vs.length&&!TT.voice){TT.err="novoice";TT.on=false;ttsUI();return}
+  if(TT.voice){TT.lab+=" · الصوت: "+TT.voice.name;ttsUI()}
   let first=true;
   for(const c of ttsPlan(from||0)){
     if(my!==TT.id)return;
@@ -1125,7 +1139,6 @@ cpn.addEventListener("pointerup",e=>{if(cx0===null)return;const dx=e.clientX-cx0
 cpn.addEventListener("pointercancel",()=>{cx0=null});
 $("cc").onclick=closeCard;$("card").addEventListener("click",e=>{if(e.target===$("card"))closeCard()});
 $("cbody").addEventListener("click",async e=>{
-  const wd=e.target.closest(".w");if(wd&&!TT.on&&TW.length){ttsStart(TW.indexOf(wd));return}
   const tm=e.target.closest("[data-tm]");if(tm){TM=tm.dataset.tm;cardTab("t");return}
   const tl=e.target.closest("[data-tl]");if(tl){if(tl.dataset.tl==="x")ttsStop();else ttsStart(0);return}
   if(e.target.id==="fromhere"){const s=ck.s,n=ck.n;closeCard();playSurah(s,n-1);return}
@@ -1160,7 +1173,7 @@ function msSync(){
     if(!pl){ms.metadata=null;ms.playbackState="none";msKey="";return}
     if(pl.loading||pl.err||!pl.list.length)return;
     const a=pl.list[pl.i],key=pl.s+":"+a.n+":"+S.rc;
-    if(key!==msKey){msKey=key;ms.metadata=new MediaMetadata({title:"سورة "+N[pl.s-1]+" · آية "+AR(a.n),artist:(RC.find(r=>r[0]===S.rc)||["",""])[1],album:"المصحف"})}
+    if(key!==msKey){msKey=key;ms.metadata=new MediaMetadata({title:"سورة "+N[pl.s-1]+" · آية "+AR(a.n),artist:(RC.find(r=>r[0]===S.rc)||["",""])[1],album:"أثر"})}
     ms.playbackState=au.paused?"paused":"playing";
   }catch(e){}
 }
