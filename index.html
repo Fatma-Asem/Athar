@@ -1175,8 +1175,21 @@ function msSync(){
     const a=pl.list[pl.i],key=pl.s+":"+a.n+":"+S.rc;
     if(key!==msKey){msKey=key;ms.metadata=new MediaMetadata({title:"سورة "+N[pl.s-1]+" · آية "+AR(a.n),artist:(RC.find(r=>r[0]===S.rc)||["",""])[1],album:"أثر"})}
     ms.playbackState=au.paused?"paused":"playing";
+    msPos();
   }catch(e){}
 }
+/* شريط التقدّم في إشعار الموبايل: بيعبّر عن مكانك في السورة كلها (عدد الآيات) مش عن الآية الحالية بس */
+let msLast=0;
+function msPos(){
+  if(!msOK||!pl||pl.loading||pl.err||!pl.list||!pl.list.length)return;
+  const ms=navigator.mediaSession;if(!ms.setPositionState)return;
+  try{
+    const L=pl.list.length,d=au.duration,ok=isFinite(d)&&d>0,fr=ok?Math.min(1,au.currentTime/d):0;
+    ms.setPositionState({duration:L,playbackRate:Math.max(0.01,ok?(au.playbackRate||1)/d:0.1),position:Math.min(L,pl.i+fr)});
+  }catch(e){}
+}
+["timeupdate"].forEach(ev=>au.addEventListener(ev,()=>{const t=Date.now();if(t-msLast>1000){msLast=t;msPos()}}));
+["play","pause","seeked","ratechange","loadedmetadata","durationchange"].forEach(ev=>au.addEventListener(ev,msPos));
 if(msOK){const H=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
   H("play",()=>{if(pl&&au.paused)$("pp").click()});H("pause",()=>{if(pl&&!au.paused)$("pp").click()});
   H("previoustrack",()=>$("pprev").click());H("nexttrack",()=>$("pnext").click());H("stop",()=>$("px").click())}
