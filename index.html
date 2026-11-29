@@ -498,6 +498,11 @@ body[data-v="doc"] #v-det{display:block}
 .doc summary{cursor:pointer;padding:var(--s3) 0;font-weight:700;color:var(--primary)}
 .strow{display:flex;justify-content:space-between;gap:var(--s3);padding:10px 0;border-top:1px solid var(--line)}
 .strow b{color:var(--primary)}
+/* السيرش والتابس ثابتين فوق أثناء سكرول السور / الأجزاء / الأحزاب */
+body[data-v="home"] #v-home{padding-top:0}
+#v-home .hhead{padding-top:var(--s4)}
+.hstick{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 calc(-1*var(--s5));padding:var(--s2) var(--s5) 0;transition:box-shadow .2s}
+.hstick.stuck{box-shadow:0 8px 12px -10px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -1427,8 +1432,9 @@ function homeList(){
   $("hl").innerHTML=h;dlUI();
 }
 function renderHome(){
-  $("v-home").innerHTML='<div class="hhead"><div class="brand"><span class="logo" role="img" aria-label="أثر ATHAR"></span></div><div class="hbt">'+(isStandalone()?"":'<button class="iconbtn" data-a="install" type="button" aria-label="إضافة المصحف للشاشة الرئيسية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>')+'<button class="iconbtn" data-a="theme" type="button"><span class="thi"></span></button><button class="iconbtn" data-a="saved" aria-label="المحفوظات">'+IC.bm+'</button></div></div><p class="cap">١١٤ سورة · رفيقة أيامك</p><h1 class="big">أيّ سورة تقرأ اليوم؟</h1>'+(htab==="s"?'<label class="search">'+IC.search+'<input id="hq" type="search" placeholder="اسم السورة أو رقمها، أو آية (مثال: البقرة 255)" aria-label="بحث في السور" autocomplete="off"><button class="sclr" id="hqx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></button></label>':'')+'<div class="seg">'+[["s","السور"],["j","الأجزاء"],["h","الأحزاب"]].map(t=>'<button data-a="tab:'+t[0]+'"'+(htab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join("")+'</div><div class="lhead cap"><span>بترتيب المصحف</span><span>الاسم · التفاصيل</span></div><div id="hl"></div>';
+  $("v-home").innerHTML='<div class="hhead"><div class="brand"><span class="logo" role="img" aria-label="أثر ATHAR"></span></div><div class="hbt">'+(isStandalone()?"":'<button class="iconbtn" data-a="install" type="button" aria-label="إضافة المصحف للشاشة الرئيسية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>')+'<button class="iconbtn" data-a="theme" type="button"><span class="thi"></span></button><button class="iconbtn" data-a="saved" aria-label="المحفوظات">'+IC.bm+'</button></div></div><p class="cap">١١٤ سورة · رفيقة أيامك</p><h1 class="big">أيّ سورة تقرأ اليوم؟</h1><div class="hstick" id="hst">'+(htab==="s"?'<label class="search">'+IC.search+'<input id="hq" type="search" placeholder="اسم السورة أو رقمها، أو آية (مثال: البقرة 255)" aria-label="بحث في السور" autocomplete="off"><button class="sclr" id="hqx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></button></label>':'')+'<div class="seg">'+[["s","السور"],["j","الأجزاء"],["h","الأحزاب"]].map(t=>'<button data-a="tab:'+t[0]+'"'+(htab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join("")+'</div></div><div class="lhead cap"><span>بترتيب المصحف</span><span>الاسم · التفاصيل</span></div><div id="hl"></div>';
   if($("hq")){const q=$("hq"),w=q.closest(".search"),sync=()=>w.classList.toggle("has",!!q.value);q.oninput=()=>{sync();homeList()};$("hqx").onmousedown=e=>e.preventDefault();$("hqx").onclick=()=>{q.value="";sync();homeList();q.focus()}}homeList();themeUI();
+  const hv=$("v-home");hv.onscroll=()=>{const hs=$("hst");if(hs)hs.classList.toggle("stuck",hs.getBoundingClientRect().top<=hv.getBoundingClientRect().top+1)};
 }
 const dhead=t=>'<div class="dhead"><button class="iconbtn" data-a="back" aria-label="رجوع">'+IC.back+'</button><h3>'+t+'</h3><button class="iconbtn" data-a="saved" aria-label="المحفوظات">'+IC.bm+'</button></div>';
 function renderSurah(s){
@@ -1667,10 +1673,10 @@ async function loadStats(silent){
 }
 function statsHTML(){
   if(!GC)return '<div class="doc"><h1>إحصائيات التطبيق</h1><p class="dmeta">كم واحد فتح اللينك وكم واحد ثبّته على الشاشة الرئيسية</p><div class="dcard"><p><b>لم يتم الربط بعد.</b> لتشغيل الإحصائيات:</p><ol><li>سجّلي مجانًا في <b>goatcounter.com</b> واختاري كودًا لموقعك.</li><li>من إعدادات الموقع فعّلي <b>Allow adding visitor counts on your website</b>.</li><li>في ملف <code>index.html</code> اكتبي الكود بين علامتي التنصيص في السطر <code>const GC=""</code>.</li></ol></div></div>';
-  return '<div class="doc"><h1>إحصائيات التطبيق</h1><p class="dmeta">أرقام مجهولة الهوية، من غير كوكيز</p>'
+  return '<div class="doc"><h1>إحصائيات التطبيق</h1><p class="dmeta">يقولون: مَرَّ، وهذا الأثرْ</p>'
    +'<div class="stgrid"><div class="stc"><b id="st-today">—</b><span>زيارات اليوم</span></div><div class="stc"><b id="st-uniq">—</b><span>إجمالي الزوّار</span></div><div class="stc"><b id="st-inst">—</b><span>ثبّتوا التطبيق</span></div></div>'
    +'<p class="dmeta" id="stm" style="display:none">تعذّر جلب الأرقام الآن. تأكدي من الاتصال، ومن تفعيل «Allow adding visitor counts» في إعدادات GoatCounter.</p>'
-   +'<details class="dcard"><summary>تفاصيل أكثر</summary><div class="strow"><span>إجمالي الزيارات</span><b id="st-tot">—</b></div><div class="strow"><span>آخر ٧ أيام</span><b id="st-w">—</b></div><div class="strow"><span>آخر شهر</span><b id="st-m">—</b></div><div class="strow"><span>اللوحة الكاملة</span><a href="'+gcBase()+'" target="_blank" rel="noopener">فتح GoatCounter</a></div><p class="dmeta" id="std" style="direction:ltr;text-align:left;word-break:break-all;margin:8px 0"></p></details>'
+   +'<details class="dcard"><summary>تفاصيل أكثر</summary><div class="strow"><span>إجمالي الزيارات</span><b id="st-tot">—</b></div><div class="strow"><span>آخر ٧ أيام</span><b id="st-w">—</b></div><div class="strow"><span>آخر شهر</span><b id="st-m">—</b></div></details>'
    +'<button class="cta2" id="stref" type="button">تحديث الأرقام</button><p class="dmeta" id="stt" style="text-align:center;margin-top:var(--s2)"></p></div>';
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&GC&&view==="doc"&&viewArg==="stats")loadStats(true)});
