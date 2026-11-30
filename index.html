@@ -1459,16 +1459,31 @@ function renderJuz(n){
   for(let k=f;k<=l;k++)rows+='<button class="srow" data-a="surah:'+k+'"><span class="dia"><b>'+AR(k)+'</b></span><span class="sinfo"><strong>'+N[k-1]+'</strong><span class="cap">'+(P[k-1]>=a?"تبدأ صفحة "+AR(P[k-1]):"تتمة السورة")+" · "+kind(k)+'</span></span>'+IC.chev+'</button>';
   $("v-det").innerHTML=dhead("تفاصيل الجزء")+'<p class="crumb cap"><button class="lnk" data-a="home:j">الأجزاء</button> / الجزء '+ORD[i]+'</p><div class="dia big"><b>'+AR(n)+'</b></div><h1 class="title">الجزء '+ORD[i]+'</h1><p class="cap ctr">يبدأ من سورة '+N[f-1]+'</p><div class="chips"><span class="chip">الصفحات '+AR(a)+' – '+AR(b)+'</span><span class="chip">الحزبان '+AR(2*i+1)+' و'+AR(2*i+2)+'</span></div><div class="stats"><div><strong>'+AR(l-f+1)+'</strong><span class="cap">سور في الجزء</span></div><div><strong>'+AR(b-a+1)+'</strong><span class="cap">صفحة</span></div><div><strong>'+AR(Math.round((b-a+1)/6.04))+'٪</strong><span class="cap">من المصحف</span></div></div><h3 class="sec">السور في هذا الجزء</h3>'+rows+'<button class="cta" data-a="page:'+a+'">ابدأ الجزء</button>';
 }
+let BQ="",BF="all";
 function renderSaved(){
-  const v=$("v-det"),sc=v.scrollTop,b=BM.slice().sort((x,y)=>x.s-y.s||x.n-y.n),ns=new Set(b.map(x=>x.s)).size;
-  const head='<div class="dhead" style="justify-content:center"><h3>المحفوظات</h3></div>';
-  let h;
-  if(!b.length)h='<div class="svempty"><span class="ic">'+IC.bm+'</span><h3>لا توجد آيات محفوظة بعد</h3><p class="cap">اضغط على رقم أي آية أثناء القراءة لحفظها هنا، وارجع لها بلمسة واحدة.</p><button class="cta" data-a="reader">ابدأ القراءة</button></div>';
-  else h='<div class="svsum"><strong>'+AR(b.length)+'</strong><span class="cap">آية محفوظة من '+(ns===1?"سورة واحدة":ns===2?"سورتين":ns<=10?AR(ns)+" سور":AR(ns)+" سورة")+'</span></div>'+b.map(x=>'<div class="svc"><button class="svm" type="button" data-k="'+x.k+'" data-p="'+x.p+'"><span class="svt"><span class="dia"><b>'+AR(x.n)+'</b></span><span class="nm"><strong>سورة '+N[x.s-1]+' · آية '+AR(x.n)+'</strong><span class="cap">صفحة '+AR(x.p)+' · الجزء '+AR(idx(J,x.p)+1)+'</span></span></span>'+(x.t?'<span class="svq">'+esc(x.t)+(x.t.trim().split(/\s+/).length>=8?' …':'')+'</span>':'')+'</button><button class="bdel" type="button" data-del="'+x.k+'" aria-label="حذف آية '+AR(x.n)+' من المحفوظات">'+IC.trash+'</button></div>').join("");
-  v.innerHTML=head+h;v.scrollTop=sc;
+  const v=$("v-det"),sc=v.scrollTop,head='<div class="dhead"><h3>المحفوظات</h3></div>';
+  if(!BM.length){v.innerHTML=head+'<div class="svempty"><span class="ic">'+IC.bm+'</span><h3>لا توجد آيات محفوظة بعد</h3><p class="cap">اضغط على رقم أي آية أثناء القراءة لحفظها هنا، وارجع لها بلمسة واحدة.</p><button class="cta" data-a="reader">ابدأ القراءة</button></div>';v.scrollTop=sc;return}
+  const withN=BM.filter(x=>hasNote(x.k)).length;
+  v.innerHTML=head+'<label class="search">'+IC.search+'<input id="bq" type="search" placeholder="ابحث في المحفوظات أو السورة أو الآية" aria-label="بحث في المحفوظات" autocomplete="off"><button class="sclr" id="bqx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></button></label><div class="nchips">'+[["all","الكل",BM.length],["n","بملاحظة",withN]].map(f=>'<button type="button" data-bf="'+f[0]+'"'+(BF===f[0]?' class="on"':'')+'>'+f[1]+' · '+AR(f[2])+'</button>').join("")+'</div><div class="nmeta cap"><span id="bcn"></span></div><div id="bl"></div>';
+  const q=$("bq"),w=q.closest(".search"),sync=()=>w.classList.toggle("has",!!q.value);
+  q.value=BQ;sync();
+  q.oninput=()=>{BQ=q.value;sync();savedList()};
+  $("bqx").onmousedown=e=>e.preventDefault();
+  $("bqx").onclick=()=>{q.value="";BQ="";sync();savedList();q.focus()};
+  savedList();v.scrollTop=sc;
+}
+function savedList(){
+  const q=BQ.trim(),terms=q.split(/\s+/).filter(Boolean).map(nzl);
+  let arr=BM.filter(x=>BF==="all"||hasNote(x.k));
+  if(terms.length)arr=arr.filter(x=>{const h=nzl("سورة "+N[x.s-1]+" "+x.n+" "+AR(x.n)+" "+x.p+" "+AR(x.p)+" "+(x.t||""));return terms.every(t=>h.includes(t))});
+  arr.sort((x,y)=>x.s-y.s||x.n-y.n);
+  const ns=new Set(arr.map(x=>x.s)).size;
+  $("bcn").textContent=AR(arr.length)+" آية"+(ns?" من "+(ns===1?"سورة واحدة":ns===2?"سورتين":ns<=10?AR(ns)+" سور":AR(ns)+" سورة"):"");
+  $("bl").innerHTML=arr.map(x=>'<div class="svc"><button class="svm" type="button" data-k="'+x.k+'" data-p="'+x.p+'"><span class="svt"><span class="dia"><b>'+AR(x.n)+'</b></span><span class="nm"><strong>سورة '+N[x.s-1]+' · آية '+AR(x.n)+'</strong><span class="cap">صفحة '+AR(x.p)+' · الجزء '+AR(idx(J,x.p)+1)+'</span></span></span>'+(x.t?'<span class="svq">'+esc(x.t)+(x.t.trim().split(/\s+/).length>=8?' …':'')+'</span>':'')+'</button><button class="bdel" type="button" data-del="'+x.k+'" aria-label="حذف آية '+AR(x.n)+' من المحفوظات">'+IC.trash+'</button></div>').join("")||'<p class="empty">لا توجد آيات مطابقة. جرّب كلمة أخرى أو غيّر الفلتر.</p>';
 }
 $("v-det").addEventListener("click",e=>{
   if(view!=="saved")return;
+  const bf=e.target.closest("[data-bf]");if(bf){BF=bf.dataset.bf;renderSaved();return}
   const d=e.target.closest("[data-del]");if(d){delBM(d.dataset.del);return}
   const m=e.target.closest(".svm");if(m)goAyah(m.dataset.k,+m.dataset.p);
 });
@@ -1581,7 +1596,7 @@ function delNote(id){
 }
 /* القائمة: بحث + فلتر + ترتيب، والصف مختصر (اسم السورة والآية وسطرين من الملاحظة) */
 function renderNotes(){
-  const v=$("v-det"),sc=v.scrollTop,head='<div class="dhead" style="justify-content:center"><h3>الملاحظات</h3></div>';
+  const v=$("v-det"),sc=v.scrollTop,head='<div class="dhead"><h3>الملاحظات</h3></div>';
   if(!NT.length){v.innerHTML=head+'<div class="svempty"><span class="ic">'+ICN+'</span><h3>لا توجد ملاحظات بعد</h3><p class="cap">اكتبي ملاحظة على أي آية أو صفحة أثناء القراءة: افتحي «ملاحظات» من أسفل المصحف ثم اضغطي على الآية.</p><button class="cta" data-a="nstart">ابدأ بكتابة ملاحظة</button></div>';return}
   const ca=NT.filter(x=>x.ty==="a").length,cp=NT.length-ca;
   v.innerHTML=head+'<label class="search">'+IC.search+'<input id="nq" type="search" placeholder="ابحث في الملاحظات أو السورة أو الآية" aria-label="بحث في الملاحظات" autocomplete="off"><button class="sclr" id="nqx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></button></label><div class="nchips">'+[["all","الكل",NT.length],["a","الآيات",ca],["p","الصفحات",cp]].map(f=>'<button type="button" data-nf="'+f[0]+'"'+(NF===f[0]?' class="on"':'')+'>'+f[1]+' · '+AR(f[2])+'</button>').join("")+'</div><div class="nmeta cap"><span id="ncn"></span><button class="lnk" type="button" data-ns="1"></button></div><div id="nl"></div>';
@@ -1633,7 +1648,7 @@ const MORE=[
   {k:"privacy",t:"سياسة الخصوصية",d:"كيف نتعامل مع بياناتك",i:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'}
 ];
 function renderMore(){
-  $("v-det").innerHTML='<div class="dhead" style="justify-content:center"><h3>المزيد</h3></div>'
+  $("v-det").innerHTML='<div class="dhead"><h3>المزيد</h3></div>'
    +MORE.map(m=>'<div class="svc mrow"><button class="svm" type="button" data-doc="'+m.k+'"><span class="svt"><span class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+m.i+'</svg></span><span class="nm"><strong>'+m.t+'</strong><span class="cap">'+m.d+'</span></span><span class="chev">'+IC.chev+'</span></span></button></div>').join("")
    +'<p class="mfoot">صدقة جارية لي ولك ولوالديّ وأهلي وجميع أموات المسلمين<br>فاطمة عاصم 2026</p>';
 }
