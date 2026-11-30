@@ -1649,6 +1649,25 @@ if(GC&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1"){const s
 function gcInstalled(){if(!GC||lsGet("mushaf:inst",0))return;lsSet("mushaf:inst",1);gcCount("install",true)}
 addEventListener("appinstalled",gcInstalled);
 if(isStandalone())gcInstalled();
+/* أيقونة التطبيق على الهاتف: نقطة هادئة لو فات وقت من غير فتح، وتختفي أول ما يفتح أو يقرأ أو يسمع */
+(function(){
+  const clr=()=>{try{navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}catch(e){}};
+  function save(){
+    const t=Date.now();
+    try{localStorage.setItem("mushaf:lastOpen",String(t))}catch(e){}
+    try{const r=indexedDB.open("athar-badge",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{try{r.result.transaction("kv","readwrite").objectStore("kv").put(t,"lastOpen")}catch(e){}}}catch(e){}
+  }
+  const touch=()=>{clr();save()};
+  touch();
+  document.addEventListener("visibilitychange",touch);
+  addEventListener("pagehide",save);
+  addEventListener("pointerdown",()=>{if(!touch.t||Date.now()-touch.t>60000){touch.t=Date.now();touch()}},{passive:true});
+  [au,cau].forEach(a=>a&&a.addEventListener("play",touch));
+  if("serviceWorker" in navigator&&"PeriodicSyncManager" in window)navigator.serviceWorker.ready.then(async reg=>{
+    try{const st=await navigator.permissions.query({name:"periodic-background-sync"});
+      if(st.state==="granted")await reg.periodicSync.register("athar-badge",{minInterval:12*3600*1000})}catch(e){}
+  });
+})();
 /* مدة الاستخدام: نحسب الوقت اللي التطبيق ظاهر فيه على الشاشة، ولما يتخبّى أو يتقفل نبعت اسم فئة المدة بس (بدون أي معرّف). والاستماع نحسبه بالدقيقة حتى لو التطبيق في الخلفية */
 (function(){
   if(!GC)return;
