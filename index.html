@@ -1979,10 +1979,10 @@ async get_translation({s,n,lang}){const k=chk(s,n),d=await api("/ayah/"+k+"/"+({
 async get_tajweed({s,n}){const k=chk(s,n),d=await api("/ayah/"+k+"/quran-tajweed"),o=[],re=/\[([a-z])(?::\d+)?\[([^\[\]]*)\]/g;let m;while((m=re.exec(d.text))&&o.length<40)if(TJC[m[1]])o.push(TJC[m[1]][0]+": "+m[2]);return o.length?k+" — "+o.join(" | "):"لا أحكام ملوّنة"}};
 async function ask(msgs,sys,tools){
   let used=false;
-  if(MUA.charAt(0)==="/"&&/github\.io$/.test(location.hostname))throw new Error("404");
+  if(MUA.charAt(0)==="/"&&/github\.io$/.test(location.hostname)){if(tools)return localAnswer(msgs);throw new Error("404")}
   for(let i=0;i<6;i++){
     const r=await fetch(MUA,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({system:sys,messages:msgs},tools?{tools}:{}))});
-    if(!r.ok)throw new Error(r.status);
+    if(!r.ok){if((r.status===404||r.status===405)&&tools&&i===0)return localAnswer(msgs);throw new Error(r.status)}
     const d=await r.json();msgs.push({role:"assistant",content:d.content});
     const tu=d.content.filter(b=>b.type==="tool_use");
     if(!tu.length){const tx=d.content.filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();return tools&&!used?NO:(tx||NO)}
@@ -1991,6 +1991,45 @@ async function ask(msgs,sys,tools){
     msgs.push({role:"user",content:res});
   }
   return NO;
+}
+/* وضع بدون خادم: لو Claude مش مفعّل، مُؤثِّر بيجاوب مباشرة من بيانات التطبيق (القرآن والتفسير والتجويد) بلا ذكاء اصطناعي ولا فتوى */
+const STOPW=new Set("ما ماذا من في على عن هل كيف لماذا هذه هذا هذي ذلك التي الذي اشرح فسر فسّر تفسير معنى معناها آيات ايات اية آية الاية الآية اذكر اعطني أعطني لي بي الى إلى او أو هو هي ان إن كل اين أين متى عليه فيه منه بعض عند الي حول عندي اقرا أقرأ اقرأ قرآن القران القرآن اريد أريد ابحث لو ممكن من فضلك".split(" ").map(nq));
+const FATWA=/حلال|حرام|يجوز|جائز|فتوى|الفتوى|حكم الشرع|هل يصح|تصح صلاة|يبطل|كفارة|طلاق|ربا/;
+async function localAnswer(msgs){
+  const last=msgs[msgs.length-1],t=typeof last.content==="string"?last.content:"",here=ck&&ck.k?ck.k:(RP?RP.s+":"+RP.n:"");
+  const wantCur=/هذه الآية|هذه الاية|الآية التي|الاية التي|هذي الآية|الآية الحالية|اللي أقرأها|اللي اقراها/.test(t);
+  try{
+    if(/تجويد|تجويدي|أحكام التلاوة/.test(t)&&(wantCur||!/آيات|ايات/.test(t))&&here){
+      const o=await RUN.get_tajweed({s:here.split(":")[0],n:here.split(":")[1]});
+      if(o.indexOf("لا أحكام")===0)return NO;
+      return"**أحكام التجويد في [["+here+"]]**\n"+o.split(" — ")[1].split(" | ").map(x=>"- "+x).join("\n");
+    }
+    if(FATWA.test(t))return NO;
+    if(wantCur&&here&&/معنى|تفسير|اشرح|فسر|فسّر|شرح/.test(t)){
+      const [s,n]=here.split(":"),a=await RUN.get_ayah({s,n}),f=await RUN.get_tafsir({s,n,book:"saddi"});
+      if(f.indexOf("لا تفسير")===0)return NO;
+      return a.replace(here+" ","﴿")+"﴾ [["+here+"]]\n\n**تفسير السعدي:** "+f.replace(/^\([a-z]+\) الآيات \d+-\d+: /,"").slice(0,900)+(f.length>900?"…":"");
+    }
+    const terms=nq(t.replace(/[^\u0600-\u06FF\s]/g," ")).split(/\s+/).filter(w=>w.length>1&&!STOPW.has(w)).slice(0,6);
+    if(!terms.length)return NO;
+    const raw=await RUN.search_quran({terms}),parts=raw.split("\n\nتفسير السعدي:\n"),ay=[],tf=[];
+    (parts[0]||"").split("\n").forEach(l=>{const m=l.match(/^(\d+):(\d+) \((.+?)\) (.+)$/);if(m)ay.push("- ﴿"+m[4]+"﴾ [["+m[1]+":"+m[2]+"]]")});
+    (parts[1]||"").split("\n").forEach(l=>{const m=l.match(/^(\d+):(\d+)(?:-\d+)? \(السعدي\) …(.*)…$/);if(m)tf.push("- "+m[3].trim()+" [["+m[1]+":"+m[2]+"]]")});
+    if(!ay.length&&!tf.length)return NO;
+    return(ay.length?"**آيات قريبة من سؤالك**\n"+ay.slice(0,5).join("\n"):"")+(tf.length?(ay.length?"\n\n":"")+"**من تفسير السعدي**\n"+tf.slice(0,2).join("\n"):"");
+  }catch(e){return NO}
+}
+/* ملخّص الملاحظات بدون خادم: تجميع حسب السورة + أكثر الكلمات تكرارًا (بلا أي إضافة من عندنا) */
+function localSummary(){
+  const by={},pg=[];
+  NT.slice().sort((a,c)=>a.p-c.p||a.n-c.n).forEach(x=>{if(x.ty==="a")(by[x.s]=by[x.s]||[]).push(x);else pg.push(x)});
+  const cut=t=>{t=String(t).replace(/\s+/g," ").trim();return t.length>110?t.slice(0,110)+"…":t};
+  let o="";
+  Object.keys(by).map(Number).sort((a,b)=>a-b).forEach(k=>{o+=(o?"\n\n":"")+"**سورة "+N[k-1]+" ("+AR(by[k].length)+")**\n"+by[k].map(x=>"- [["+x.s+":"+x.n+"]] "+cut(x.x)).join("\n")});
+  if(pg.length)o+=(o?"\n\n":"")+"**ملاحظات على الصفحات ("+AR(pg.length)+")**\n"+pg.map(x=>"- صفحة "+AR(x.p)+": "+cut(x.x)).join("\n");
+  const fr={};NT.forEach(x=>nq(String(x.x).replace(/[^\u0600-\u06FF\s]/g," ")).split(/\s+/).forEach(w=>{if(w.length>2&&!STOPW.has(w))fr[w]=(fr[w]||0)+1}));
+  const top=Object.entries(fr).filter(e=>e[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+  return o+(top.length?"\n\n**أكثر ما تهتم به:** "+top.join("، "):"");
 }
 const errMsg=e=>{const m=e&&e.message;console.error("muathir:",e);
   if(m==="404"||m==="405")return"مُؤثِّر غير مفعّل على هذا الموقع بعد (لم يُضبط عنوان الخادم MUA).";
@@ -2034,7 +2073,7 @@ function tabS(){const b=$("athb"),sv=lsGet("mushaf:ath:sum",null);
   b.innerHTML=(NT.length?'<p class="cap">'+AR(NT.length)+' ملاحظة · يلخّصها مُؤثِّر دون إضافة أي معلومة من عنده.</p><button class="cta2" id="sumgo" type="button">'+(sv?"تحديث الملخّص":"لخّص ملاحظاتي")+'</button>':'<p class="empty">لا توجد ملاحظات بعد. اكتب ملاحظات أثناء القراءة ثم عد هنا.</p>')+'<div class="mres" id="sumr">'+(sv?'<p class="cap">آخر تلخيص: '+nDate(sv.t)+'</p>'+mdr(sv.x):"")+'</div>';
   const g=$("sumgo");if(g)g.onclick=async()=>{g.disabled=true;$("sumr").textContent="جارٍ التلخيص…";
     try{const it=NT.slice().sort((a,c)=>a.p-c.p||a.n-c.n).slice(0,60).map(x=>"["+(x.ty==="a"?x.s+":"+x.n:"صفحة "+x.p)+"] "+x.x.slice(0,400)+(x.t?" | الآية: "+x.t:"")).join("\n");
-      const o=await ask([{role:"user",content:it}],ST,null);lsSet("mushaf:ath:sum",{t:Date.now(),x:o});if(AT==="s")tabS()}catch(e){$("sumr").textContent=errMsg(e);g.disabled=false}}}
+      const o=await ask([{role:"user",content:it}],ST,null);lsSet("mushaf:ath:sum",{t:Date.now(),x:o});if(AT==="s")tabS()}catch(e){if(e&&(e.message==="404"||e.message==="405")){lsSet("mushaf:ath:sum",{t:Date.now(),x:localSummary()});if(AT==="s")tabS()}else{$("sumr").textContent=errMsg(e);g.disabled=false}}}}
 /* مساعد الحفظ: إخفاء كلمات وطلب إكمالها (محليًا، بالنص العثماني) */
 const MZ={L:[],i:0,sc:0,tt:0,A:null};
 function tabM(){const d=RP||{s:1,n:1},b=$("athb");
