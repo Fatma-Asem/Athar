@@ -1949,14 +1949,14 @@ document.body.dataset.v="reader";show(cur);hist.length=0;go("home");themeUI();
 (function(){
 /* عنوان الخادم الوسيط الذي يحمل مفتاح Claude (انظري muathir-worker.js). لا تضعي المفتاح هنا أبدًا. */
 const MUA="/api/muathir";
-const SYS="أنت «مُؤثِّر»، مساعد داخل تطبيق «أثر» للقرآن الكريم. تكلّم بعربية بسيطة ودودة، وماشِ لهجة المستخدم دون تكلّف.\nالقواعد:\n١. لا تجب إلا من بيانات التطبيق التي تجلبها بالأدوات: نص القرآن، تفسير السعدي والطبري والقرطبي، الترجمات، وألوان التجويد. لا تنقل نص آية ولا تفسيرًا من ذاكرتك: اجلبه بالأداة ثم انقل منه، وسمِّ التفسير.\n٢. بعد كل آية أو تفسير تستشهد به اكتب مرجعه بصيغة [[سورة:آية]] مثل [[2:255]] (أرقام فقط).\n٣. لا تُفتِ، ولا تحكم بحلال أو حرام أو صحة عبادة، ولا ترجّح في خلاف فقهي. وفي كل سؤال لا تجد جوابه في بيانات التطبيق أجب بهذه الجملة فقط: «لا أعرف الأثر، يمكنك البحث عن أثر آخر».\n٤. شرح أحكام التجويد مسموح: عرّف الحكم الظاهر في ألوان التطبيق وطبّقه على الآية بعد get_tajweed.\n٥. اختصر (٨ أسطر كحد أقصى)، بلا عناوين، ويجوز **الخط العريض** والنقاط التي تبدأ بـ «- ».";
+const SYS="أنت «مُؤثِّر»، مساعد داخل تطبيق «أثر» للقرآن الكريم. تكلّم بعربية بسيطة ودودة، وماشِ لهجة المستخدم دون تكلّف.\nالقواعد:\n١. لا تجب إلا من بيانات التطبيق التي تجلبها بالأدوات: نص القرآن، تفسير السعدي والطبري والقرطبي، الترجمات، وألوان التجويد. لا تنقل نص آية ولا تفسيرًا من ذاكرتك: اجلبه بالأداة ثم انقل منه، وسمِّ التفسير.\n٢. بعد كل آية أو تفسير تستشهد به اكتب مرجعه بصيغة [[سورة:آية]] مثل [[2:255]] (أرقام فقط).\n٣. لا تُفتِ، ولا تحكم بحلال أو حرام أو صحة عبادة، ولا ترجّح في خلاف فقهي. وفي كل سؤال لا تجد جوابه في نتائج الأدوات، أو كان فتوى أو حكمًا فقهيًا أو خارج القرآن وتفسيره والتجويد (حتى التحيّات والأسئلة العامة)، أجب بهذه الجملة فقط ودون أي إضافة: «لا يوجد أثر، حاول بكلمات أخرى».\n٤. شرح أحكام التجويد مسموح: عرّف الحكم الظاهر في ألوان التطبيق وطبّقه على الآية بعد get_tajweed.\n٥. اختصر (٨ أسطر كحد أقصى)، بلا عناوين، ويجوز **الخط العريض** والنقاط التي تبدأ بـ «- ».";
 const TOOLS=[
 {name:"search_quran",description:"بحث في نص القرآن وتفسير السعدي بكلمات مفتاحية عربية (جذور ومرادفات). يرجع آيات وتفسيرًا مطابقًا.",input_schema:{type:"object",properties:{terms:{type:"array",items:{type:"string"},description:"من ٢ إلى ٦ كلمات عربية"}},required:["terms"]}},
 {name:"get_ayah",description:"نص آية بالرسم العثماني.",input_schema:{type:"object",properties:{s:{type:"integer"},n:{type:"integer"}},required:["s","n"]}},
 {name:"get_tafsir",description:"تفسير آية من أحد الكتب.",input_schema:{type:"object",properties:{s:{type:"integer"},n:{type:"integer"},book:{type:"string",enum:["saddi","tabari","qurtubi"]}},required:["s","n"]}},
 {name:"get_translation",description:"ترجمة آية.",input_schema:{type:"object",properties:{s:{type:"integer"},n:{type:"integer"},lang:{type:"string",enum:["en","fr","tr"]}},required:["s","n"]}},
 {name:"get_tajweed",description:"أحكام التجويد الملوّنة في آية (الحكم والحروف).",input_schema:{type:"object",properties:{s:{type:"integer"},n:{type:"integer"}},required:["s","n"]}}];
-const NO="لا أعرف الأثر، يمكنك البحث عن أثر آخر.";
+const NO="لا يوجد أثر، حاول بكلمات أخرى.";
 const nq=t=>nz(String(t)).replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
 const stem=w=>{w=nq(w).trim();return w.length>4&&w.startsWith("ال")?w.slice(2):w};
 const strip=h=>String(h).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
@@ -1978,18 +1978,23 @@ async get_tafsir({s,n,book}){const k=chk(s,n),b=book||"saddi",g=await tafFor(b,+
 async get_translation({s,n,lang}){const k=chk(s,n),d=await api("/ayah/"+k+"/"+({en:"en.sahih",fr:"fr.hamidullah",tr:"tr.diyanet"}[lang]||"en.sahih"));return d.text},
 async get_tajweed({s,n}){const k=chk(s,n),d=await api("/ayah/"+k+"/quran-tajweed"),o=[],re=/\[([a-z])(?::\d+)?\[([^\[\]]*)\]/g;let m;while((m=re.exec(d.text))&&o.length<40)if(TJC[m[1]])o.push(TJC[m[1]][0]+": "+m[2]);return o.length?k+" — "+o.join(" | "):"لا أحكام ملوّنة"}};
 async function ask(msgs,sys,tools){
+  let used=false;
+  if(MUA.charAt(0)==="/"&&/github\.io$/.test(location.hostname))throw new Error("404");
   for(let i=0;i<6;i++){
     const r=await fetch(MUA,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({system:sys,messages:msgs},tools?{tools}:{}))});
     if(!r.ok)throw new Error(r.status);
     const d=await r.json();msgs.push({role:"assistant",content:d.content});
     const tu=d.content.filter(b=>b.type==="tool_use");
-    if(!tu.length)return d.content.filter(b=>b.type==="text").map(b=>b.text).join("\n").trim()||NO;
+    if(!tu.length){const tx=d.content.filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();return tools&&!used?NO:(tx||NO)}
+    used=true;
     const res=[];for(const t of tu){let o;try{o=await RUN[t.name](t.input)}catch(e){o="تعذّر جلب البيانات"}res.push({type:"tool_result",tool_use_id:t.id,content:String(o).slice(0,6000)})}
     msgs.push({role:"user",content:res});
   }
   return NO;
 }
-const errMsg=e=>e&&e.message==="404"?"مُؤثِّر غير مفعّل على هذا الموقع بعد (لم يُضبط عنوان الخادم).":"تعذّر الاتصال بمُؤثِّر الآن. حاول مرة أخرى.";
+const errMsg=e=>{const m=e&&e.message;console.error("muathir:",e);
+  if(m==="404"||m==="405")return"مُؤثِّر غير مفعّل على هذا الموقع بعد (لم يُضبط عنوان الخادم MUA).";
+  return"تعذّر الاتصال بمُؤثِّر الآن، حاول مرة أخرى."+(/^\d+$/.test(m||"")?" ("+AR(m)+")":"")};
 const mdr=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^- /gm,"• ").replace(/\[\[(\d+):(\d+)\]\]/g,(m,s,n)=>+s>=1&&+s<=114?'<button type="button" class="mur" data-k="'+s+':'+n+'">'+N[s-1]+' '+AR(n)+'</button>':"").replace(/\n/g,"<br>");
 const ctx=()=>{const k=ck&&ck.k?ck.k:(RP?RP.s+":"+RP.n:"");return"\nالسياق: يقرأ المستخدم الآن صفحة "+cur+(k?"، وآخر آية يتعامل معها "+k+" (سورة "+N[+k.split(":")[0]-1]+")":"")+". إن قال «هذه الآية» فالمقصود هذه."};
 document.addEventListener("click",async e=>{const b=e.target.closest(".mur");if(!b)return;const k=b.dataset.k;
@@ -1997,7 +2002,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".mur");if(
 /* ---------- الشات ---------- */
 const MU={h:[],busy:false},box=$("mub");
 function addMsg(c,h){const d=document.createElement("div");d.className="mub "+c;d.innerHTML=h;box.appendChild(d);box.scrollTop=box.scrollHeight;return d}
-function welcome(){box.innerHTML="";addMsg("a","أهلًا بك في أثر، أنا مُؤثِّر، مساعدك القرآني. كيف أقدر أساعدك اليوم؟");
+function welcome(){box.innerHTML="";addMsg("a","أنا مُؤثِّر، مساعدك القرآني. كيف أقدر أساعدك اليوم؟");
   const q=document.createElement("div");q.className="mqs";["ما معنى الآية التي أقرؤها؟","آيات عن الصبر","اشرح أحكام التجويد في هذه الآية"].forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{q.remove();send(t)};q.appendChild(b)});box.appendChild(q)}
 async function send(t){t=(t||"").trim();if(!t||MU.busy)return;MU.busy=true;$("mus").disabled=true;$("mui").value="";
   addMsg("u",esc(t));const w=addMsg("a w","جارٍ البحث في الأثر…");
