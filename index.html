@@ -537,6 +537,32 @@ body.zen #mfab{display:none}
 #splash .spf{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));margin:0;text-align:center;color:var(--muted);font-size:13px;letter-spacing:.02em}
 @keyframes spIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash,#splash .logo{transition:none;animation:none}}
+/* ===== مُؤثِّر: محادثة محفوظة + سلايدر الاقتراحات ===== */
+#mfab{bottom:calc(90px + env(safe-area-inset-bottom,0px));padding:0 16px}
+.mqs{flex:none;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 0 6px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mqs::-webkit-scrollbar{display:none}
+.mqs button{flex:none;white-space:nowrap;scroll-snap-align:start}
+.mrw{display:flex;align-items:flex-end;gap:8px;max-width:94%}
+.mrw.u{align-self:flex-start}
+.mrw.a{align-self:flex-end;flex-direction:row-reverse}
+.mbd{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mrw.u .mbd{align-items:flex-start}
+.mrw.a .mbd{align-items:flex-end}
+.mbd .mub{max-width:none}
+.mt{font:11px var(--ui);color:var(--muted);padding:0 4px;white-space:nowrap}
+.mav{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:1px solid var(--line)}
+.mav .logo{height:20px}
+.mday{display:flex;align-items:center;gap:10px;margin:6px 0;color:var(--muted);font:12px var(--ui)}
+.mday::before,.mday::after{content:"";flex:1;height:1px;background:var(--line)}
+.mclr{background:none;border:0;color:var(--danger);font-weight:600;min-height:44px;padding:0 var(--s2)}
+.mclr:active{opacity:.6}
+.mui{text-overflow:ellipsis}
+#px{width:40px;height:40px}
+/* القوائم المنسدلة: مسافة للسهم عن الحرف */
+.pickbtn{padding:0 var(--s4)}
+.player .pickbtn{padding:0 var(--s3)}
+.mzf{grid-template-columns:1.6fr 1fr 1fr}
+.mzf .pickbtn{font:14px var(--ui);border-radius:12px}
 </style>
 </head>
 <body>
@@ -548,18 +574,18 @@ body.zen #mfab{display:none}
 <div id="coach" role="status" aria-live="polite"></div>
 <div id="nbar" role="status"><span class="nbt">اضغطي على أي آية لكتابة ملاحظة عليها</span><button id="npg" type="button">+ ملاحظة للصفحة</button><button id="nx" type="button" aria-label="إنهاء وضع الملاحظات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="resume" role="status"><button class="rgo" id="rgo" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span><small>الاستكمال من آخر آية محفوظة</small><b id="rgt"></b></span></button><button class="rx" id="rx" type="button" aria-label="إغلاق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="player" id="player" hidden><button class="phandle" id="ptools" type="button" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span id="ptl">الأدوات</span></button><div class="ptop"><div class="pinfo" id="pinfo" role="button" tabindex="0" aria-label="الانتقال إلى الآية الجارية"><strong id="pt"></strong><div class="cap" id="ps"></div></div><button class="pickbtn" id="prc" type="button" aria-label="اختيار الشيخ" aria-haspopup="dialog"><strong id="prcn"></strong><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="btn btn-ghost" id="px" type="button" aria-label="إغلاق المشغّل">✕</button></div><div class="pctl"><button class="pc" id="prp" type="button" aria-label="التكرار"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span id="prl"></span></button><button class="pc" id="pprev" type="button" aria-label="الآية السابقة"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5l10 7-10 7z"/><rect x="17.5" y="5" width="2.5" height="14" rx="1"/></svg><span>السابقة</span></button><button class="playbtn" id="pp" type="button" aria-label="تشغيل أو إيقاف"></button><button class="pc" id="pnext" type="button" aria-label="الآية التالية"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 5L8 12l10 7z"/><rect x="4" y="5" width="2.5" height="14" rx="1"/></svg><span>التالية</span></button><button class="pc" id="psp" type="button" aria-label="السرعة"><b id="psb" dir="ltr"></b><span>السرعة</span></button></div></div>
+<div class="player" id="player" hidden><button class="phandle" id="ptools" type="button" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span id="ptl">الأدوات</span></button><div class="ptop"><div class="pinfo" id="pinfo" role="button" tabindex="0" aria-label="الانتقال إلى الآية الجارية"><strong id="pt"></strong><div class="cap" id="ps"></div></div><button class="pickbtn" id="prc" type="button" aria-label="اختيار الشيخ" aria-haspopup="dialog"><strong id="prcn"></strong><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="iconbtn" id="px" type="button" aria-label="إغلاق المشغّل"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pctl"><button class="pc" id="prp" type="button" aria-label="التكرار"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span id="prl"></span></button><button class="pc" id="pprev" type="button" aria-label="الآية السابقة"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5l10 7-10 7z"/><rect x="17.5" y="5" width="2.5" height="14" rx="1"/></svg><span>السابقة</span></button><button class="playbtn" id="pp" type="button" aria-label="تشغيل أو إيقاف"></button><button class="pc" id="pnext" type="button" aria-label="الآية التالية"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 5L8 12l10 7z"/><rect x="4" y="5" width="2.5" height="14" rx="1"/></svg><span>التالية</span></button><button class="pc" id="psp" type="button" aria-label="السرعة"><b id="psb" dir="ltr"></b><span>السرعة</span></button></div></div>
 <nav id="bn"><button data-a="home" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>الفهرس</span></button><button data-a="reader"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1v13c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v13c2-2 5-2 8-1z"/></svg><span>المصحف</span></button><button data-a="saved"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span>المحفوظات</span></button><button data-a="notes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg><span>الملاحظات</span></button><button data-a="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg><span>المزيد</span></button></nav>
 
 <footer class="rd"><div class="acts a2"><div class="act step" role="group" aria-label="حجم الخط"><button id="fsm" type="button" aria-label="تصغير الخط"><span class="ga s">أ</span><span class="op">−</span></button><span class="lv" id="fsl" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button id="fsp" type="button" aria-label="تكبير الخط"><span class="ga l">أ</span><span class="op">+</span></button></div><button class="act" id="hp" type="button" aria-label="استماع للسورة كاملة"><span id="hpi"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span>استماع</span></button><button class="act thm" id="thm" data-a="theme" type="button"><span class="thi"></span><span class="thl"></span></button></div><div class="acts a3"><button class="act" id="tfb" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1v13c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v13c2-2 5-2 8-1z"/></svg><span>تفسير</span></button><button class="act on" id="tjb" type="button" aria-pressed="true"><b>تج</b><span>التجويد</span></button><button class="act" id="trb" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>ترجمة</span></button><button class="act" id="ntb" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg><span>ملاحظات</span></button></div><div class="navrow"><button class="nav" id="prev" type="button" aria-label="الصفحة السابقة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="pgstat" id="pno" type="button" data-open="p" aria-label="اختيار صفحة"><svg id="book" width="32" height="22" viewBox="0 0 44 30" role="img" aria-label=""><path id="bl" d="M21 6C16 3 8 3 3 5V25C8 23 16 23 21 26Z" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/><path id="br" d="M23 6C28 3 36 3 41 5V25C36 23 28 23 23 26Z" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/></svg><span class="pgtxt"><b id="pnum"></b><span class="cap" id="pcount"></span></span></button><button class="nav" id="next" type="button" aria-label="الصفحة التالية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button></div></footer>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="الفهرس"><div class="panel">
-  <div class="panel-top"><h2>الفهرس</h2><button class="btn btn-ghost" id="closeIdx" type="button">إغلاق</button></div>
+  <div class="panel-top"><h2>الفهرس</h2><button class="iconbtn" id="closeIdx" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="list" id="list"></div>
 </div></div>
 
 <div class="sheet" id="card" role="dialog" aria-modal="true" aria-label="خيارات الآية"><div class="panel">
-  <div class="panel-top"><h2 id="ct"></h2><button class="btn btn-ghost" id="cc" type="button">إغلاق</button></div>
+  <div class="panel-top"><h2 id="ct"></h2><button class="iconbtn" id="cc" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="ctext" id="cx"></p>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-c="t" aria-selected="true">التفسير</button>
@@ -573,19 +599,19 @@ body.zen #mfab{display:none}
 </div></div>
 
 <div class="sheet" id="nsh" role="dialog" aria-modal="true" aria-label="ملاحظة"><div class="panel">
-  <div class="panel-top"><h2 id="nsht">ملاحظة جديدة</h2><button class="btn btn-ghost" id="nshc" type="button">إغلاق</button></div>
+  <div class="panel-top"><h2 id="nsht">ملاحظة جديدة</h2><button class="iconbtn" id="nshc" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="cap" id="nshs"></p>
   <p class="nsq" id="nshq"></p>
   <textarea id="nta" maxlength="2000" rows="6" placeholder="اكتبي ملاحظتك هنا…" aria-label="نص الملاحظة"></textarea>
   <div class="nfoot"><span class="cap" id="ncnt"></span><div class="nbtns"><button class="btn btn-ghost ndanger" id="ndel" type="button">حذف</button><button class="btn btn-primary" id="nsave" type="button">حفظ</button></div></div>
 </div></div>
 
-<div class="sheet" id="inst" role="dialog" aria-modal="true" aria-label="إضافة للشاشة الرئيسية"><div class="panel"><div class="panel-top"><h2>إضافة للشاشة الرئيسية</h2><button class="btn btn-ghost" id="closeInst" type="button">إغلاق</button></div><div class="list" id="instb"></div></div></div>
+<div class="sheet" id="inst" role="dialog" aria-modal="true" aria-label="إضافة للشاشة الرئيسية"><div class="panel"><div class="panel-top"><h2>إضافة للشاشة الرئيسية</h2><button class="iconbtn" id="closeInst" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="list" id="instb"></div></div></div>
 
-<div class="sheet" id="pk" role="dialog" aria-modal="true" aria-label="اختيار"><div class="panel"><div class="panel-top"><h2 id="pkt"></h2><button class="btn btn-ghost" id="pkc" type="button">إغلاق</button></div><div class="list" id="pkl"></div></div></div>
+<div class="sheet" id="pk" role="dialog" aria-modal="true" aria-label="اختيار"><div class="panel"><div class="panel-top"><h2 id="pkt"></h2><button class="iconbtn" id="pkc" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="list" id="pkl"></div></div></div>
 
 <div class="sheet" id="leg" role="dialog" aria-modal="true" aria-label="ألوان التجويد"><div class="panel">
-  <div class="panel-top"><h2>ألوان التجويد</h2><button class="btn btn-ghost" id="closeLeg" type="button">إغلاق</button></div>
+  <div class="panel-top"><h2>ألوان التجويد</h2><button class="iconbtn" id="closeLeg" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="list" id="legl"></div>
 </div></div>
 
@@ -1766,7 +1792,7 @@ function statsHTML(){
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&GC&&view==="doc"&&viewArg==="stats")loadStats(true)});
 function renderDoc(k){
-  const head='<div class="dhead"><button class="iconbtn" data-a="back" aria-label="رجوع">'+IC.back+'</button><h3 class="cal">أثر</h3><span style="width:44px;height:44px"></span></div>';
+  const head='<div class="dhead"><button class="iconbtn" data-a="back" aria-label="رجوع">'+IC.back+'</button></div>';
   if(k==="stats"){
     $("v-det").innerHTML=head+statsHTML();
     if(GC){const c=lsGet("mushaf:stats",null);if(c)stFill(c.o,c.t);$("stref").onclick=()=>loadStats();loadStats();
@@ -1955,7 +1981,7 @@ document.body.dataset.v="reader";show(cur);hist.length=0;go("home");themeUI();
 </script>
 <button id="mfab" type="button" aria-label="اسأل مُؤثِّر"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg><span>اسأل مُؤثِّر</span></button>
 <div class="sheet" id="mu" role="dialog" aria-modal="true" aria-label="مُؤثِّر" style="z-index:35"><div class="panel">
-  <div class="panel-top"><h2>مُؤثِّر</h2><button class="btn btn-ghost" id="mux" type="button" aria-label="مسح المحادثة" style="margin-inline-start:auto;margin-inline-end:8px">مسح</button><button class="btn btn-ghost" id="muc" type="button">إغلاق</button></div>
+  <div class="panel-top"><h2>مُؤثِّر</h2><button class="mclr" id="mux" type="button" aria-label="مسح المحادثة" style="margin-inline-start:auto;margin-inline-end:4px">مسح</button><button class="iconbtn" id="muc" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="mub"></div>
   <div class="mrow2"><input class="mui" id="mui" type="text" placeholder="اسأل عن آية أو تفسير أو تجويد…" aria-label="سؤالك" autocomplete="off"><button class="btn btn-primary" id="mus" type="button">إرسال</button></div>
 </div></div>
@@ -2053,53 +2079,89 @@ const ctx=()=>{const k=ck&&ck.k?ck.k:(RP?RP.s+":"+RP.n:"");return"\nالسياق
 document.addEventListener("click",async e=>{const b=e.target.closest(".mur");if(!b)return;const k=b.dataset.k;
   try{await getCorpus();const[s,n]=k.split(":").map(Number);closeMu();goAyah(k,CORP.PG[CORP.OFF[s]+n-1])}catch(_){toast("تعذّر فتح الآية")}});
 /* ---------- الشات ---------- */
-const MU={h:[],busy:false},box=$("mub");
-function addMsg(c,h){const d=document.createElement("div");d.className="mub "+c;d.innerHTML=h;box.appendChild(d);box.scrollTop=box.scrollHeight;return d}
-function welcome(){box.innerHTML="";addMsg("a","أنا مُؤثِّر، مساعدك القرآني. كيف أقدر أساعدك اليوم؟");
-  const q=document.createElement("div");q.className="mqs";["ما معنى الآية التي أقرؤها؟","آيات عن الصبر","اشرح أحكام التجويد في هذه الآية"].forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{q.remove();send(t)};q.appendChild(b)});box.appendChild(q)}
+const MU={h:[],m:[],busy:false},box=$("mub"),MUK="mushaf:mu";
+/* المحادثة بتتحفظ على الجهاز، فترجع زي ما هي بعد قفل التطبيق */
+{const d=lsGet(MUK,null);
+ if(d&&Array.isArray(d.m))MU.m=d.m.filter(x=>x&&(x.r==="u"||x.r==="a")&&typeof x.x==="string"&&x.t>0);
+ if(d&&Array.isArray(d.h))MU.h=d.h.filter(x=>x&&(x.role==="user"||x.role==="assistant")&&typeof x.content==="string")}
+const muSave=()=>{MU.m=MU.m.slice(-100);MU.h=MU.h.slice(-12);lsSet(MUK,{m:MU.m,h:MU.h})};
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
+const mTime=t=>new Date(t).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+function mDay(t){const k=dayKey(t),yd=new Date();yd.setDate(yd.getDate()-1);
+  const rel=k===dayKey(Date.now())?"اليوم":k===dayKey(yd)?"أمس":"";return(rel?rel+" · ":"")+nDate(t)}
+let lastDay="";
+function addDay(t){const k=dayKey(t);if(k===lastDay)return;lastDay=k;
+  const d=document.createElement("div");d.className="mday";d.textContent=mDay(t);box.appendChild(d)}
+/* رسالة = صف: (أيقونة أثر للردود) + فقاعة + توقيت تحتها. بترجّع الفقاعة. */
+function addMsg(c,h,ts){
+  if(ts)addDay(ts);
+  const side=c.charAt(0),r=document.createElement("div");r.className="mrw "+side;
+  r.innerHTML=(side==="a"?'<span class="mav" aria-hidden="true"><span class="logo"></span></span>':"")+'<div class="mbd"><div class="mub '+c+'"></div><div class="mt"></div></div>';
+  const b=r.querySelector(".mub");b.innerHTML=h;
+  if(ts)r.querySelector(".mt").textContent=mTime(ts);
+  box.appendChild(r);return b}
+const setT=(b,ts)=>{const m=b.parentNode&&b.parentNode.querySelector(".mt");if(m)m.textContent=mTime(ts)};
+const toBottom=()=>{box.scrollTop=box.scrollHeight};
+/* الرد يوقف عند أول جزء منه (مش آخره) عشان تعرفي إنه جاوب */
+const toTop=el=>{const r=el.closest(".mrw")||el;box.scrollTop+=r.getBoundingClientRect().top-box.getBoundingClientRect().top-6};
+function scrollLast(){
+  if(box.querySelector(".mqs")){box.scrollTop=0;return}
+  const rs=box.querySelectorAll(".mrw"),l=rs[rs.length-1];if(!l)return;
+  l.classList.contains("a")?toTop(l):toBottom()}
+function welcome(){box.innerHTML="";lastDay="";
+  const q=document.createElement("div");q.className="mqs";
+  ["ما معنى الآية التي أقرؤها؟","آيات عن الصبر","اشرح أحكام التجويد في هذه الآية"].forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{q.remove();send(t)};q.appendChild(b)});
+  box.appendChild(q);
+  addMsg("a","أنا مُؤثِّر، مساعدك القرآني. كيف أقدر أساعدك اليوم؟")}
+function restore(){box.innerHTML="";lastDay="";MU.m.forEach(x=>addMsg(x.r,x.r==="u"?esc(x.x):mdr(x.x),x.t))}
 async function send(t){t=(t||"").trim();if(!t||MU.busy)return;MU.busy=true;$("mus").disabled=true;$("mui").value="";
-  addMsg("u",esc(t));const w=addMsg("a w","جارٍ البحث في الأثر…");
-  try{const o=await ask(MU.h.concat([{role:"user",content:t}]),SYS+ctx(),TOOLS);w.className="mub a";w.innerHTML=mdr(o);MU.h.push({role:"user",content:t},{role:"assistant",content:o});MU.h=MU.h.slice(-12)}
-  catch(e){w.className="mub a";w.textContent=errMsg(e)}
-  MU.busy=false;$("mus").disabled=false;box.scrollTop=box.scrollHeight}
+  const q=box.querySelector(".mqs");if(q)q.remove();
+  const ts=Date.now();addMsg("u",esc(t),ts);MU.m.push({r:"u",x:t,t:ts});muSave();
+  const w=addMsg("a w","جارٍ البحث في الأثر…");toBottom();
+  try{const o=await ask(MU.h.concat([{role:"user",content:t}]),SYS+ctx(),TOOLS),rt=Date.now();
+    w.className="mub a";w.innerHTML=mdr(o);setT(w,rt);
+    MU.h.push({role:"user",content:t},{role:"assistant",content:o});MU.m.push({r:"a",x:o,t:rt});muSave();toTop(w)}
+  catch(e){w.className="mub a";w.textContent=errMsg(e);setT(w,Date.now());toTop(w)}
+  MU.busy=false;$("mus").disabled=false}
 function muFit(){const s=$("mu"),v=window.visualViewport;if(!v||!s.classList.contains("open"))return;s.style.top=v.offsetTop+"px";s.style.bottom="auto";s.style.height=v.height+"px"}
-function openMu(){if(!box.children.length)welcome();$("mu").classList.add("open");muFit()}
+function openMu(){$("mu").classList.add("open");muFit();
+  if(!box.children.length){MU.m.length?restore():welcome()}
+  requestAnimationFrame(scrollLast)}
 function closeMu(){const s=$("mu");s.classList.remove("open");s.style.top=s.style.height=s.style.bottom=""}
 if(window.visualViewport){visualViewport.addEventListener("resize",muFit);visualViewport.addEventListener("scroll",muFit)}
 $("mfab").onclick=openMu;$("muc").onclick=closeMu;$("mu").addEventListener("click",e=>{if(e.target===$("mu"))closeMu()});
-$("mux").onclick=()=>{MU.h=[];welcome()};
+$("mux").onclick=()=>{if(MU.busy||!MU.m.length)return;
+  const snap={m:MU.m.slice(),h:MU.h.slice()};MU.m=[];MU.h=[];muSave();welcome();
+  toast("تم مسح المحادثة",()=>{MU.m=snap.m;MU.h=snap.h;muSave();restore();scrollLast()})};
 $("mus").onclick=()=>send($("mui").value);$("mui").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();send($("mui").value)}});
-function fabPos(){let t=innerHeight;["bn","player"].forEach(id=>{const e=$(id);if(e&&!e.hidden&&getComputedStyle(e).display!=="none"){const r=e.getBoundingClientRect();if(r.height>0&&r.top>innerHeight*.4)t=Math.min(t,r.top)}});
-  const f=document.querySelector("footer.rd");if(f){const r=f.getBoundingClientRect();if(r.height>0&&r.top>innerHeight*.4)t=Math.min(t,r.top)}
-  $("mfab").style.bottom=(innerHeight-t+12)+"px"}
-setInterval(fabPos,500);addEventListener("resize",fabPos);fabPos();
 /* ---------- أثري (المزيد) ---------- */
 MORE.splice(1,0,{k:"athari",t:"أثري",d:"ملخّص ملاحظاتك، ومساعد الحفظ، والبحث بالمعنى مع مُؤثِّر",i:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>'});
 let AT="s";
 const _rd=renderDoc;
 renderDoc=function(k){if(k!=="athari")return _rd(k);
-  $("v-det").innerHTML='<div class="dhead"><button class="iconbtn" data-a="back" aria-label="رجوع">'+IC.back+'</button><h3 class="cal">أثري</h3><span style="width:44px;height:44px"></span></div><div class="doc ath"><div class="tabs" role="tablist">'
+  $("v-det").innerHTML='<div class="dhead"><button class="iconbtn" data-a="back" aria-label="رجوع">'+IC.back+'</button></div><div class="doc ath"><h1>أثري</h1><p class="dmeta">ملخّص ملاحظاتك، ومساعد الحفظ، والبحث بالمعنى مع مُؤثِّر</p><div class="tabs" role="tablist">'
    +[["s","ملخّص ملاحظاتي"],["m","مساعد الحفظ"],["q","بحث بالمعنى"]].map(x=>'<button class="tab" role="tab" type="button" data-at="'+x[0]+'" aria-selected="'+(AT===x[0])+'">'+x[1]+'</button>').join("")+'</div><div id="athb"></div></div>';
   athTab()};
 function athTab(){document.querySelectorAll("[data-at]").forEach(b=>b.setAttribute("aria-selected",b.dataset.at===AT));({s:tabS,m:tabM,q:tabQ})[AT]()}
 const ST="لخّص ملاحظات المستخدم الشخصية على القرآن. اجمعها في محاور قصيرة (حسب الموضوع أو السورة)، بنقاط تبدأ بـ «- » وسطر عنوان بالخط العريض لكل محور. لا تضف معلومة ولا تفسيرًا ولا حكمًا من عندك، ولا تُفتِ. اذكر مرجع كل نقطة آيةً بصيغة [[سورة:آية]] (أرقام فقط) عند توفرها. اختم بسطر «أكثر ما تهتم به».";
 function tabS(){const b=$("athb"),sv=lsGet("mushaf:ath:sum",null);
-  b.innerHTML=(NT.length?'<p class="cap">'+AR(NT.length)+' ملاحظة · يلخّصها مُؤثِّر دون إضافة أي معلومة من عنده.</p><button class="cta2" id="sumgo" type="button">'+(sv?"تحديث الملخّص":"لخّص ملاحظاتي")+'</button>':'<p class="empty">لا توجد ملاحظات بعد. اكتب ملاحظات أثناء القراءة ثم عد هنا.</p>')+'<div class="mres" id="sumr">'+(sv?'<p class="cap">آخر تلخيص: '+nDate(sv.t)+'</p>'+mdr(sv.x):"")+'</div>';
+  b.innerHTML=(NT.length?'<button class="cta" id="sumgo" type="button">'+(sv?"تحديث الملخّص":"لخّص ملاحظاتي")+'</button>':'<p class="empty">لا توجد ملاحظات بعد. اكتب ملاحظات أثناء القراءة ثم عد هنا.</p>')+'<div class="mres" id="sumr">'+(sv?'<p class="cap">آخر تلخيص: '+nDate(sv.t)+'</p>'+mdr(sv.x):"")+'</div>';
   const g=$("sumgo");if(g)g.onclick=async()=>{g.disabled=true;$("sumr").textContent="جارٍ التلخيص…";
     try{const it=NT.slice().sort((a,c)=>a.p-c.p||a.n-c.n).slice(0,60).map(x=>"["+(x.ty==="a"?x.s+":"+x.n:"صفحة "+x.p)+"] "+x.x.slice(0,400)+(x.t?" | الآية: "+x.t:"")).join("\n");
       const o=await ask([{role:"user",content:it}],ST,null);lsSet("mushaf:ath:sum",{t:Date.now(),x:o});if(AT==="s")tabS()}catch(e){if(e&&(e.message==="404"||e.message==="405")){lsSet("mushaf:ath:sum",{t:Date.now(),x:localSummary()});if(AT==="s")tabS()}else{$("sumr").textContent=errMsg(e);g.disabled=false}}}}
 /* مساعد الحفظ: إخفاء كلمات وطلب إكمالها (محليًا، بالنص العثماني) */
-const MZ={L:[],i:0,sc:0,tt:0,A:null};
+const MZ={L:[],i:0,sc:0,tt:0,A:null},MZL=[[".25","إخفاء ٢٥٪"],[".5","إخفاء ٥٠٪"],[".75","إخفاء ٧٥٪"]];
 function tabM(){const d=RP||{s:1,n:1},b=$("athb");
-  b.innerHTML='<p class="cap">اختر مقطعًا (حتى ٢٠ آية)، وتُخفى كلمات منه لتكملها من حفظك.</p><div class="mzf"><select id="mzs" aria-label="السورة">'+N.map((x,i)=>'<option value="'+(i+1)+'"'+(i+1===d.s?" selected":"")+'>'+x+'</option>').join("")+'</select><input id="mza" type="number" inputmode="numeric" min="1" value="'+d.n+'" aria-label="من آية"><input id="mzb" type="number" inputmode="numeric" min="1" value="'+Math.min(C[d.s-1],d.n+4)+'" aria-label="إلى آية"></div><select id="mzl" class="mui" style="width:100%" aria-label="نسبة الإخفاء"><option value=".25">إخفاء ٢٥٪</option><option value=".5" selected>إخفاء ٥٠٪</option><option value=".75">إخفاء ٧٥٪</option></select><button class="cta2" id="mzgo" type="button">ابدأ</button><div id="mzr"></div>';
-  $("mzs").onchange=()=>{const n=C[+$("mzs").value-1];$("mza").value=1;$("mzb").value=Math.min(n,5)};
-  $("mzgo").onclick=async()=>{const s=+$("mzs").value,a=Math.max(1,+$("mza").value||1),e=Math.min(C[s-1],a+19,Math.max(a,+$("mzb").value||a)),lv=+$("mzl").value;
+  b.innerHTML='<p class="cap">اختر مقطعًا (حتى ٢٠ آية)، وتُخفى كلمات منه لتكملها من حفظك.</p><div class="mzf"><button class="pickbtn" id="mzs" type="button" data-v="'+d.s+'" aria-label="السورة"><strong>'+N[d.s-1]+'</strong>'+CHEV+'</button><input id="mza" type="number" inputmode="numeric" min="1" value="'+d.n+'" aria-label="من آية"><input id="mzb" type="number" inputmode="numeric" min="1" value="'+Math.min(C[d.s-1],d.n+4)+'" aria-label="إلى آية"></div><button class="pickbtn" id="mzl" type="button" data-v=".5" aria-label="نسبة الإخفاء"><strong>إخفاء ٥٠٪</strong>'+CHEV+'</button><button class="cta" id="mzgo" type="button">ابدأ</button><div id="mzr"></div>';
+  $("mzs").onclick=()=>pick("السورة",N.map((x,i)=>[String(i+1),x]),$("mzs").dataset.v,v=>{$("mzs").dataset.v=v;$("mzs").querySelector("strong").textContent=N[+v-1];$("mza").value=1;$("mzb").value=Math.min(C[+v-1],5)});
+  $("mzl").onclick=()=>pick("نسبة الإخفاء",MZL,$("mzl").dataset.v,v=>{$("mzl").dataset.v=v;$("mzl").querySelector("strong").textContent=MZL.find(o=>o[0]===v)[1]});
+  $("mzgo").onclick=async()=>{const s=+$("mzs").dataset.v,a=Math.max(1,+$("mza").value||1),e=Math.min(C[s-1],a+19,Math.max(a,+$("mzb").value||a)),lv=+$("mzl").dataset.v;
     $("mzr").innerHTML='<p class="cap">جارٍ التحميل…</p>';
     try{const d=await api("/surah/"+s+"/quran-uthmani");MZ.L=d.ayahs.filter(x=>x.numberInSurah>=a&&x.numberInSurah<=e).map(x=>{let t=fixU(s+":"+x.numberInSurah,x.text);if(x.numberInSurah===1&&s!==1&&s!==9){const w=t.split(" ");if(w.length>4&&clean(w[0])==="بسم")t=w.slice(4).join(" ")}return{n:x.numberInSurah,w:t.split(" ").filter(Boolean)}});
       MZ.s=s;MZ.lv=lv;MZ.i=0;MZ.sc=0;MZ.tt=0;mzShow()}catch(_){$("mzr").innerHTML='<p class="empty">تعذّر التحميل. تحقق من الاتصال.</p>'}}}
 function mzShow(){const A=MZ.L[MZ.i],r=$("mzr");if(!A){r.innerHTML='<div class="dcard"><b>أحسنت!</b><p>أكملت <b>'+AR(MZ.sc)+'</b> من <b>'+AR(MZ.tt)+'</b> كلمة بشكل صحيح.</p></div>';return}
   const c=A.w.map((w,i)=>clean(w)?i:-1).filter(i=>i>=0).sort(()=>Math.random()-.5);A.h=new Set(c.slice(0,Math.max(1,Math.round(c.length*MZ.lv))));A.done=false;
-  r.innerHTML='<p class="cap">سورة '+N[MZ.s-1]+' · آية '+AR(A.n)+' ('+AR(MZ.i+1)+' من '+AR(MZ.L.length)+')</p><div class="mzt">'+A.w.map((w,i)=>A.h.has(i)?'<input class="mzi" data-i="'+i+'" style="width:'+Math.max(4,clean(w).length*1.1+1)+'ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="كلمة مخفية">':w).join(" ")+'</div><button class="cta2" id="mzck" type="button">تحقق</button><button class="cta2" id="mzsh" type="button">أظهر الإجابة</button>';
+  r.innerHTML='<p class="cap">سورة '+N[MZ.s-1]+' · آية '+AR(A.n)+' ('+AR(MZ.i+1)+' من '+AR(MZ.L.length)+')</p><div class="mzt">'+A.w.map((w,i)=>A.h.has(i)?'<input class="mzi" data-i="'+i+'" style="width:'+Math.max(4,clean(w).length*1.1+1)+'ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="كلمة مخفية">':w).join(" ")+'</div><button class="cta" id="mzck" type="button">تحقق</button><button class="cta2" id="mzsh" type="button">أظهر الإجابة</button>';
   $("mzck").onclick=()=>mzCheck(false);$("mzsh").onclick=()=>mzCheck(true)}
 function mzCheck(show){const A=MZ.L[MZ.i];if(A.done){MZ.i++;mzShow();return}
   document.querySelectorAll("#mzr .mzi").forEach(inp=>{const w=A.w[+inp.dataset.i],ok=!show&&nq(inp.value)===nq(w);MZ.tt++;if(ok)MZ.sc++;
@@ -2108,7 +2170,7 @@ function mzCheck(show){const A=MZ.L[MZ.i];if(A.done){MZ.i++;mzShow();return}
 /* بحث بالمعنى والشرح */
 const SQ=SYS+"\nوضع البحث بالمعنى: ابحث بـ search_quran بأكثر من صياغة، ثم اعرض حتى ٥ آيات هي الأقرب معنىً، لكل آية: نصها كما جاء من الأداة ثم [[مرجعها]] ثم سطر شرح منقول من التفسير مع اسمه. وإن كان السؤال عن حكم تجويدي فاستعمل get_tajweed.";
 function tabQ(){const b=$("athb");
-  b.innerHTML='<p class="cap">اسأل بالمعنى («آيات عن الصبر») أو اطلب شرح آية أو حكم تجويد.</p><div class="mrow2"><input class="mui" id="aq" type="text" placeholder="ماذا تبحث عنه؟" aria-label="بحث"><button class="btn btn-primary" id="aqg" type="button">بحث</button></div><div class="mres" id="aqr"></div>';
+  b.innerHTML='<div class="mrow2"><input class="mui" id="aq" type="text" placeholder="اسأل بالمعنى («آيات عن الصبر») أو اطلب شرح آية أو حكم تجويد." aria-label="بحث"><button class="btn btn-primary" id="aqg" type="button">بحث</button></div><div class="mres" id="aqr"></div>';
   const go=async()=>{const t=$("aq").value.trim();if(!t)return;$("aqg").disabled=true;$("aqr").textContent="جارٍ البحث…";
     try{$("aqr").innerHTML=mdr(await ask([{role:"user",content:t}],SQ+ctx(),TOOLS))}catch(e){$("aqr").textContent=errMsg(e)}$("aqg").disabled=false};
   $("aqg").onclick=go;$("aq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();go()}})}
