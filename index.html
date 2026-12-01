@@ -491,6 +491,10 @@ body[data-v="doc"] #v-det{display:block}
 .strow b{color:var(--primary)}
 .doc .sth{display:block;color:var(--primary);padding:var(--s3) 0 0}
 .sbar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:-2px 0 6px}.sbar i{display:block;height:100%;width:0;background:var(--primary);border-radius:3px;transition:width .4s}
+.sbar{background:#D5DDCB}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sbar{background:#3A4A42}}
+:root[data-theme="dark"] .sbar{background:#3A4A42}
+.sbar i{min-width:0;box-shadow:0 0 0 1px rgba(28,69,50,.12) inset}
 /* السيرش والتابس ثابتين فوق أثناء سكرول السور / الأجزاء / الأحزاب */
 body[data-v="home"] #v-home{padding-top:0}
 #v-home .hhead{padding-top:var(--s4)}
