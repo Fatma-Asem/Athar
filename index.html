@@ -565,7 +565,7 @@ body.zen #mfab{display:none}
 .doc p.mzhint span{font-size:inherit;line-height:inherit}
 .mzhint svg{flex:none}
 /* التطبيق المثبّت: شاشة البداية بتاعة النظام تكفي، فنخفي سبلاش التطبيق فورًا */
-
+@media (display-mode:standalone){#splash{display:none!important}}
 
 /* مشاركة التطبيق (آخر المزيد) */
 .mshare{margin-top:var(--s6);padding:var(--s5) var(--s4);border:1px solid var(--line);border-radius:18px;background:var(--surface);text-align:center}
@@ -1902,7 +1902,7 @@ $("v-det").addEventListener("click",e=>{
 });
 try{if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update().catch(()=>{}))).catch(()=>{})}catch(e){}
 (function(){const sp=document.getElementById("splash");if(!sp)return;
-
+  try{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){sp.remove();return}}catch(e){}
   const t0=performance.now(),min=matchMedia("(prefers-reduced-motion: reduce)").matches?300:1300;
   const hide=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)};
   const go=()=>setTimeout(hide,Math.max(0,min-(performance.now()-t0)));
