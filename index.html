@@ -134,7 +134,7 @@ footer{flex-direction:column;align-items:stretch}
 .hhead,.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s2)}.dhead.gap{margin-bottom:24px}
 .hhead h2,.dhead h3{font-size:24px;line-height:1.3}
 .dhead h3{flex:1;min-width:0;margin:0 var(--s3);text-align:start;font-family:inherit;font-size:24px;font-weight:600;line-height:1.3}
-.dhead.gap h3{margin:0}
+.dhead.gap h3{margin:0}.dhead h3.c{text-align:center}
 .big{font-size:28px;line-height:1.4;font-weight:700;color:var(--ink);margin:var(--s1) 0 var(--s4)}
 .search{display:flex;align-items:center;gap:var(--s2);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:0 var(--s4);color:var(--muted);margin-bottom:var(--s4)}
 .search input{border:0;margin:0;background:none;min-height:48px;padding:0}
@@ -1577,7 +1577,7 @@ function renderHome(){
   if($("hq")){const q=$("hq"),w=q.closest(".search"),sync=()=>w.classList.toggle("has",!!q.value);q.oninput=()=>{sync();homeList()};$("hqx").onmousedown=e=>e.preventDefault();$("hqx").onclick=()=>{q.value="";sync();homeList();q.focus()}}homeList();themeUI();
   const hv=$("v-home");hv.onscroll=()=>{const hs=$("hst");if(hs)hs.classList.toggle("stuck",hs.getBoundingClientRect().top<=hv.getBoundingClientRect().top+1)};
 }
-const dhead=t=>'<div class="dhead"><button class="iconbtn" data-a="back" aria-label="رجوع">'+IC.back+'</button><h3>'+t+'</h3><button class="iconbtn" data-a="saved" aria-label="المحفوظات">'+IC.bm+'</button></div>';
+const dhead=t=>'<div class="dhead"><button class="iconbtn" data-a="back" aria-label="رجوع">'+IC.back+'</button><h3 class="c">'+t+'</h3><button class="iconbtn" data-a="saved" aria-label="المحفوظات">'+IC.bm+'</button></div>';
 function renderSurah(s){
   const i=s-1,st=P[i],jn=idx(J,st)+1,seen=lsGet("mushaf:seen",0),rd=!!(seen&&RP&&RP.s===s);
   const a=pl&&pl.s===s&&!pl.err&&!pl.loading&&pl.list.length?pl.list[pl.i]:null,on=!!(a&&!au.paused);
