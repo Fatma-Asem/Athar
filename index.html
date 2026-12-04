@@ -1266,7 +1266,7 @@ async function cardTab(t){
       SIM={res:simFind(ck.k),f:"a",n:25};h=simHTML();
     }
     if(my===tok){body.innerHTML=h;if(t==="t"){const w=body.querySelector(".tafw");TW=w?wrapWords(w):[];TWon=null;ttsUI()}}
-    if(t==="a"&&my===tok&&aurl){cau.src=aurl;au.pause();cauUI();cau.play().catch(()=>{});$("cpl").onclick=()=>{if(cau.paused){au.pause();cau.play().catch(()=>{})}else cau.pause()}}
+    if(t==="a"&&my===tok&&aurl){cau.src=aurl;uPause=true;au.pause();cauUI();cau.play().catch(()=>{});$("cpl").onclick=()=>{if(cau.paused){au.pause();cau.play().catch(()=>{})}else cau.pause()}}
   }catch(e){if(my===tok)body.innerHTML='<p class="empty">تعذّر التحميل. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.</p>'}
 }
 document.querySelectorAll("#card .tab").forEach(t=>t.onclick=()=>cardTab(t.dataset.c));
@@ -1330,7 +1330,7 @@ function msPos(){
 ["play","pause","seeked","ratechange","loadedmetadata","durationchange"].forEach(ev=>au.addEventListener(ev,msPos));
 if(msOK){const H=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
   H("play",()=>{if(pl&&au.paused)$("pp").click()});H("pause",()=>{if(pl&&!au.paused)$("pp").click()});
-  H("previoustrack",()=>$("pprev").click());H("nexttrack",()=>$("pnext").click());H("stop",()=>$("px").click())}
+  H("previoustrack",()=>$("pprev").click());H("nexttrack",()=>$("pnext").click());H("stop",()=>{if(pl&&!au.paused)$("pp").click()})}
 const SPD=[0.75,1,1.25,1.5,2],RPL=["إيقاف","آية","سورة"];
 if(!SPD.includes(S.sp))S.sp=1;if(!(S.rp>=0&&S.rp<=2))S.rp=0;
 const applyRate=()=>{au.defaultPlaybackRate=S.sp;au.playbackRate=S.sp};applyRate();
@@ -1356,11 +1356,11 @@ function markPlay(){
   const e=document.querySelector('.ay[data-k="'+pl.s+":"+pl.list[pl.i].n+'"]');if(e){e.classList.add("playing");scrollAy(e,true);if(view==="reader")setRP(pl.s,pl.list[pl.i].n,cur)}
 }
 function playAt(i){
-  pl.i=i;const a=pl.list[i];au.src=a.u;applyRate();au.play().catch(()=>{});const nx=pl.list[i+1];if(nx)pre.src=nx.u;markPlay();barUpdate();
+  uPause=false;pl.i=i;const a=pl.list[i];au.src=a.u;applyRate();au.play().catch(()=>{});const nx=pl.list[i+1];if(nx)pre.src=nx.u;markPlay();barUpdate();
   if(a.p&&a.p!==cur&&!busy&&view==="reader")show(a.p,a.p>cur?1:-1);
 }
 async function playSurah(s,from){
-  const my=++ptok;au.pause();pl={s,list:[],i:0,loading:true};barUpdate();
+  const my=++ptok;uPause=true;au.pause();pl={s,list:[],i:0,loading:true};barUpdate();
   try{
     const d=await api("/surah/"+s+"/"+S.rc);if(my!==ptok)return;
     pl={s,list:d.ayahs.map(a=>({n:a.numberInSurah,u:a.audio,p:a.page})),i:0};playAt(from||0);
@@ -1374,11 +1374,41 @@ au.addEventListener("ended",()=>{
   else if(S.rp===2)playAt(0);
   else barUpdate();
 });
+/* إيقاف من النظام (فيديو أو تطبيق تاني أو مكالمة): نحاول نكمّل تلقائيًا، ومش بنوقف المشغّل */
+let sysRetry=null;
+function resumeSys(){
+  clearInterval(sysRetry);let n=0;
+  sysRetry=setInterval(()=>{
+    n++;
+    if(!pl||pl.loading||pl.err||uPause||au.ended||!au.paused||n>60){clearInterval(sysRetry);return}
+    au.play().then(()=>clearInterval(sysRetry)).catch(()=>{});
+  },2000);
+}
+au.addEventListener("pause",()=>{
+  if(!pl||pl.loading||pl.err||uPause||au.ended||au.error||!au.src)return;
+  resumeSys();
+});
+au.addEventListener("playing",()=>clearInterval(sysRetry));
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&pl&&!pl.loading&&!pl.err&&!uPause&&au.paused&&!au.ended&&au.src)au.play().catch(()=>{});
+});
+/* لو ملف الآية ما اتحمّلش (نت ضعيف أو خطأ من السيرفر): نعيد المحاولة مرتين ثم ننتقل للآية التالية، ولا نتوقف بصمت */
+let aerr=0;
+au.addEventListener("playing",()=>{aerr=0});
+au.addEventListener("error",()=>{
+  if(!pl||pl.loading||pl.err||!au.src)return;
+  const i=pl.i;
+  if(aerr<2){aerr++;setTimeout(()=>{if(pl&&pl.i===i)playAt(i)},1200);return}
+  aerr=0;
+  if(pl.i+1<pl.list.length)playAt(pl.i+1);
+  else barUpdate();
+});
 $("prp").onclick=()=>{S.rp=(S.rp+1)%3;lsSet("mushaf:set",S);barUpdate()};
 $("psp").onclick=()=>{S.sp=SPD[(SPD.indexOf(S.sp)+1)%SPD.length];lsSet("mushaf:set",S);applyRate();barUpdate()};
 $("pprev").onclick=()=>{if(pl&&!pl.loading&&!pl.err&&pl.i>0)playAt(pl.i-1)};
 $("pnext").onclick=()=>{if(pl&&!pl.loading&&!pl.err&&pl.i<pl.list.length-1)playAt(pl.i+1)};
-$("pp").onclick=()=>{if(!pl||pl.loading||pl.err)return;if(au.paused){if(au.src&&!au.ended)au.play().catch(()=>{});else playAt(pl.i)}else au.pause()};
+let uPause=false;
+$("pp").onclick=()=>{if(!pl||pl.loading||pl.err)return;if(au.paused){uPause=false;if(au.src&&!au.ended&&!au.error)au.play().catch(()=>{playAt(pl.i)});else playAt(pl.i)}else{uPause=true;au.pause()}};
 $("hp").onclick=()=>{
   if(pl&&!pl.err){$("pp").click();return}
   const ay=cache[cur+(TJ?"t":"")]||cache[cur];playSurah(ay?ay[0].s:idx(P,cur)+1);
