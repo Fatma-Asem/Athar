@@ -607,6 +607,9 @@ body[data-v="reader"] #mfab{display:none!important}
 @media (min-width:768px){
   #v-home,#v-det,#stage,header.rd,footer.rd,#bn,#player,#nbar{width:min(720px,calc(100% - 128px));margin-inline:auto}
   #mfab{left:max(12px,calc(50% - 360px + 12px))}
+  /* مُؤثِّر على الديسكتوب: شات عائم فوق زر «اسأل مُؤثِّر» بدل الشيت الكامل */
+  #mu.open{background:transparent!important;top:auto!important;height:auto!important;bottom:164px!important;left:max(12px,calc(50% - 348px))!important;right:auto!important;align-items:flex-end;justify-content:flex-start;pointer-events:none}
+  #mu.open .panel{pointer-events:auto;width:380px;max-width:none;height:min(560px,calc(100vh - 220px));max-height:none;border-radius:20px;border:1px solid var(--line);box-shadow:0 12px 32px var(--psh);padding:var(--s3) var(--s4)}
 }
 </style>
 </head>
