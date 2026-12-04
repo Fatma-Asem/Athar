@@ -2268,6 +2268,10 @@ box.addEventListener("click",async e=>{const x=e.target.closest(".mcp");if(!x)re
   const m=x.closest(".mbd").querySelector(".mub"),t=(m.innerText||m.textContent||"").trim();if(!t)return;
   const ok=await muCopy(t);toast(ok?"تم نسخ الرد":"تعذّر النسخ");
   if(ok){x.innerHTML=CPOK;setTimeout(()=>{x.innerHTML=CP},1500)}});
+/* لما الخانة تاخد فوكس (والكيبورد يفتح) الشات ينزل لآخر رسالة. وقبل الفوكس بيفضل زي ما هو. */
+{const mi=$("mui"),endChat=()=>{box.scrollTop=box.scrollHeight};
+  mi.addEventListener("focus",()=>{endChat();requestAnimationFrame(endChat);setTimeout(endChat,150);setTimeout(endChat,400)});
+  if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(document.activeElement===mi&&$("mu").classList.contains("open"))requestAnimationFrame(endChat)})}
 $("mfab").onclick=openMu;$("muc").onclick=closeMu;$("mu").addEventListener("click",e=>{if(e.target===$("mu"))closeMu()});
 $("mux").onclick=()=>{if(MU.busy||!MU.m.length)return;
   const snap={m:MU.m.slice(),h:MU.h.slice()};MU.m=[];MU.h=[];muSave();welcome();
