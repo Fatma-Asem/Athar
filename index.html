@@ -31,7 +31,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--text);font:400 16px/1.7 var(--ui);display:flex;flex-direction:column;overflow:hidden}
-h1{font-size:20px;line-height:1.4;font-weight:700;white-space:nowrap}h2{font-size:20px;line-height:1.4;font-weight:600}h3{font-size:16px;line-height:1.5;font-weight:600}
+/* Type scale: 28 page title (h1, = home title) · 20 section (h2) · 16 card title (h3) · 13 caption */
+h1{font-size:28px;line-height:1.4;font-weight:700;white-space:nowrap}h2{font-size:20px;line-height:1.4;font-weight:600}h3{font-size:16px;line-height:1.5;font-weight:600}
 .cap{font-size:13px;line-height:1.5;color:var(--muted)}
 button,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -97,7 +98,7 @@ input,select{width:100%;min-height:44px;padding:0 var(--s3);border:1px solid var
 .ca{display:flex;align-items:center;gap:var(--s4);padding:var(--s2) 0}
 header.rd{padding:var(--s2) var(--s4)}
 .htitle{flex:1;min-width:0;text-align:center}
-.htitle h1{font-size:18px;line-height:1.3}
+.htitle h1{font-size:28px;line-height:1.3}
 .htitle .cap{line-height:1.4}
 .htitle .lnk{font-size:13px;padding:var(--s1) 2px}
 main.rd{padding:var(--s2) var(--s3) var(--s4)}
@@ -125,13 +126,13 @@ main.rd{padding:var(--s2) var(--s3) var(--s4)}
 body[data-v="home"] #v-home,body[data-v="surah"] #v-det,body[data-v="juz"] #v-det{display:block}
 body:not([data-v="reader"]) .rd{display:none!important}
 header{justify-content:space-between;border-bottom:0}
-header h1{flex:1;text-align:center;font-size:18px}
+header h1{flex:1;text-align:center;font-size:28px}
 footer{flex-direction:column;align-items:stretch}
 .iconbtn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--primary);flex:none}
 .subrow{display:flex;justify-content:space-between;align-items:center;padding:var(--s2) var(--s5);border-bottom:1px solid var(--line)}
 .subrow .pg{display:flex;align-items:center;gap:var(--s2)}
 .hhead,.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s2)}
-.hhead h2,.dhead h3{font-size:18px}
+.hhead h2,.dhead h3{font-size:28px;line-height:1.3}
 .big{font-size:28px;line-height:1.4;font-weight:700;color:var(--ink);margin:var(--s1) 0 var(--s4)}
 .search{display:flex;align-items:center;gap:var(--s2);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:0 var(--s4);color:var(--muted);margin-bottom:var(--s4)}
 .search input{border:0;margin:0;background:none;min-height:48px;padding:0}
@@ -150,7 +151,7 @@ footer{flex-direction:column;align-items:stretch}
 .dia.big{width:96px;height:96px;margin:var(--s3) auto;font-size:36px}.dia.big::before,.dia.big::after{inset:18px;border-radius:10px}
 .crumb,.ctr{text-align:center}
 .title{font-size:28px;text-align:center;color:var(--ink);margin:var(--s2) 0}
-h1.cal.title{font-family:var(--cal);font-size:44px;font-weight:400}
+h1.cal.title{font-family:var(--cal);font-size:28px;font-weight:400}
 .orn{display:flex;align-items:center;gap:var(--s3);justify-content:center;color:var(--gold);margin:var(--s3) 0}.orn i{width:64px;height:1px;background:var(--line)}
 .chips{display:flex;gap:var(--s2);justify-content:center;flex-wrap:wrap;margin:var(--s3) 0}
 .chip{border:1px solid var(--line);border-radius:20px;padding:var(--s1) var(--s3);font-size:13px;color:var(--muted)}
@@ -470,8 +471,8 @@ body[data-v="more"] #bn{display:flex}
 /* ===== صفحات المحتوى داخل التطبيق: عن أثر / الشروط / الخصوصية ===== */
 body[data-v="doc"] #v-det{display:block}
 .doc{padding-bottom:var(--s8)}
-.doc h1{font-size:26px;line-height:1.4;margin:var(--s2) 0 4px;color:var(--primary)}
-.doc h2{font-size:19px;margin:28px 0 6px;color:var(--primary)}
+.doc h1{font-size:28px;line-height:1.4;margin:var(--s2) 0 4px;color:var(--primary)}
+.doc h2{font-size:20px;margin:28px 0 6px;color:var(--primary)}
 .doc p,.doc li{margin:8px 0;font-size:16px;line-height:1.9}
 .doc ul{padding:0 22px 0 0;margin:0}
 .doc a{color:var(--primary)}
@@ -2114,7 +2115,7 @@ addEventListener("resize",()=>{cancelAnimationFrame(qraf);qraf=requestAnimationF
 document.body.dataset.v="reader";show(cur);hist.length=0;go("home");themeUI();
 </script>
 <button id="mfab" type="button" aria-label="اسأل مُؤثِّر"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg><span>اسأل مُؤثِّر</span></button>
-<div class="sheet" id="shs" role="dialog" aria-modal="true" aria-label="مشاركة أثر" style="z-index:40"><div class="panel"><div class="panel-top"><h2 style="margin:0;font-size:18px">مشاركة أثر</h2><button class="iconbtn" id="shc" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="shgrid"><a class="shopt" data-sh="wa" href="#" target="_blank" rel="noopener"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg></span><span>واتساب</span></a><a class="shopt" data-sh="tg" href="#" target="_blank" rel="noopener"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></span><span>تيليجرام</span></a><a class="shopt" data-sh="fb" href="#" target="_blank" rel="noopener"><span class="shi"><b class="shl">f</b></span><span>فيسبوك</span></a><a class="shopt" data-sh="x" href="#" target="_blank" rel="noopener"><span class="shi"><b class="shl">X</b></span><span>إكس</span></a><a class="shopt" data-sh="sms" href="#"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>رسالة</span></a><a class="shopt" data-sh="mail" href="#"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span>البريد</span></a><button class="shopt" type="button" id="shcopy"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span>نسخ الرابط</span></button></div></div></div>
+<div class="sheet" id="shs" role="dialog" aria-modal="true" aria-label="مشاركة أثر" style="z-index:40"><div class="panel"><div class="panel-top"><h2 style="margin:0;font-size:20px">مشاركة أثر</h2><button class="iconbtn" id="shc" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="shgrid"><a class="shopt" data-sh="wa" href="#" target="_blank" rel="noopener"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg></span><span>واتساب</span></a><a class="shopt" data-sh="tg" href="#" target="_blank" rel="noopener"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></span><span>تيليجرام</span></a><a class="shopt" data-sh="fb" href="#" target="_blank" rel="noopener"><span class="shi"><b class="shl">f</b></span><span>فيسبوك</span></a><a class="shopt" data-sh="x" href="#" target="_blank" rel="noopener"><span class="shi"><b class="shl">X</b></span><span>إكس</span></a><a class="shopt" data-sh="sms" href="#"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>رسالة</span></a><a class="shopt" data-sh="mail" href="#"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span>البريد</span></a><button class="shopt" type="button" id="shcopy"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span>نسخ الرابط</span></button></div></div></div>
 <div class="sheet" id="mu" role="dialog" aria-modal="true" aria-label="مُؤثِّر" style="z-index:35"><div class="panel">
   <div class="panel-top"><svg class="mhi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg><h2>مُؤثِّر</h2><button class="mclr" id="mux" type="button" aria-label="مسح المحادثة" style="margin-inline-start:auto;margin-inline-end:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="iconbtn" id="muc" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="mqs" id="mqs" aria-label="أسئلة سريعة"></div>
