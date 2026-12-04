@@ -600,6 +600,7 @@ body[data-v="reader"] #mfab{display:none!important}
 
 /* أيقونة الذكاء الاصطناعي في هيدر مُؤثِّر */
 .mhi{flex:none;color:var(--primary);margin-inline-end:6px;position:relative;top:3px}
+#mqs{flex:none;padding:8px 0;margin-bottom:4px;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -2077,6 +2078,7 @@ document.body.dataset.v="reader";show(cur);hist.length=0;go("home");themeUI();
 <div class="sheet" id="shs" role="dialog" aria-modal="true" aria-label="مشاركة أثر" style="z-index:40"><div class="panel"><div class="panel-top"><h2 style="margin:0;font-size:18px">مشاركة أثر</h2><button class="iconbtn" id="shc" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="shgrid"><a class="shopt" data-sh="wa" href="#" target="_blank" rel="noopener"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg></span><span>واتساب</span></a><a class="shopt" data-sh="tg" href="#" target="_blank" rel="noopener"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></span><span>تيليجرام</span></a><a class="shopt" data-sh="fb" href="#" target="_blank" rel="noopener"><span class="shi"><b class="shl">f</b></span><span>فيسبوك</span></a><a class="shopt" data-sh="x" href="#" target="_blank" rel="noopener"><span class="shi"><b class="shl">X</b></span><span>إكس</span></a><a class="shopt" data-sh="sms" href="#"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>رسالة</span></a><a class="shopt" data-sh="mail" href="#"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span>البريد</span></a><button class="shopt" type="button" id="shcopy"><span class="shi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span>نسخ الرابط</span></button></div></div></div>
 <div class="sheet" id="mu" role="dialog" aria-modal="true" aria-label="مُؤثِّر" style="z-index:35"><div class="panel">
   <div class="panel-top"><svg class="mhi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg><h2>مُؤثِّر</h2><button class="mclr" id="mux" type="button" aria-label="مسح المحادثة" style="margin-inline-start:auto;margin-inline-end:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="iconbtn" id="muc" type="button" aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mqs" id="mqs" aria-label="أسئلة سريعة"></div>
   <div id="mub"></div>
   <div class="mrow2"><input class="mui" id="mui" type="text" placeholder="اسأل عن آية أو تفسير أو تجويد…" aria-label="سؤالك" autocomplete="off"><button class="btn btn-primary" id="mus" type="button">إرسال</button></div>
 </div></div>
@@ -2211,16 +2213,47 @@ function scrollLast(){
   const rs=box.querySelectorAll(".mrw"),l=rs[rs.length-1];if(!l)return;
   l.classList.contains("a")?toTop(l):toBottom()}
 function welcome(){box.innerHTML="";lastDay="";
-  const q=document.createElement("div");q.className="mqs";
-  ["ما معنى الآية التي أقرؤها؟","آيات عن الصبر","اشرح أحكام التجويد في هذه الآية"].forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{q.remove();send(t)};q.appendChild(b)});
-  box.appendChild(q);
   addMsg("a","أنا مُؤثِّر، مساعدك القرآني. كيف أقدر أساعدك اليوم؟")}
+/* السلايدر ثابت تحت الهيدر طول الوقت، ومش بيختفي بعد أول سؤال */
+["ما معنى الآية التي أقرؤها؟","ابحث عن آيات في موضوع…","اشرح أحكام التجويد في هذه الآية","لخّص ملاحظاتي","اختبرني"].forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.textContent=t;
+  b.onclick=i===1?()=>{const u=$("mui");u.value="آيات عن ";u.focus();try{u.setSelectionRange(u.value.length,u.value.length)}catch(_){}}:()=>send(t);$("mqs").appendChild(b)});
 function restore(){box.innerHTML="";lastDay="";MU.m.forEach(x=>addMsg(x.r,x.r==="u"?esc(x.x):mdr(x.x),x.t))}
+/* أوامر المُؤثِّر: «لخّص ملاحظاتي» و«اختبرني» بتنفَّذ وترجع بنتيجتها في الشات نفسه */
+async function muCmd(t){
+  const n=nq(t.replace(/[^\u0600-\u06FF\s]/g," ")).replace(/\s+/g," ").trim();
+  if(/(^| )(لخص|لخصي|تلخيص) (لي )?ملاحظاتي/.test(n)){
+    MU.q=null;
+    if(!NT.length)return"لا توجد ملاحظات بعد. اكتب ملاحظات أثناء القراءة ثم اطلب التلخيص.";
+    let o;
+    try{const it=NT.slice().sort((a,c)=>a.p-c.p||a.n-c.n).slice(0,60).map(x=>"["+(x.ty==="a"?x.s+":"+x.n:"صفحة "+x.p)+"] "+x.x.slice(0,400)+(x.t?" | الآية: "+x.t:"")).join("\n");o=await ask([{role:"user",content:it}],ST,null)}
+    catch(e){o=localSummary()}
+    lsSet("mushaf:ath:sum",{t:Date.now(),x:o});return o;
+  }
+  if(/(اختبرني|اختبريني|امتحني|امتحنيني|اسالني|اسالينى)/.test(n)){MU.q=null;return muQuizStart()}
+  if(MU.q){if(t.length>80||/[؟?]/.test(t)){MU.q=null;return null}return muQuizCheck(t)}
+  return null;
+}
+async function muQuizStart(){
+  const p=BM.length?BM[Math.floor(Math.random()*BM.length)]:null,s=p?p.s:(RP?RP.s:1),a=p?p.n:(RP?RP.n:1);
+  let d;try{d=await api("/surah/"+s+"/quran-uthmani")}catch(_){return"تعذّر تحميل الآية. تحقق من الاتصال وحاول مرة أخرى."}
+  const x=d.ayahs.find(z=>z.numberInSurah===a);if(!x)return"تعذّر تحميل الآية. حاول مرة أخرى.";
+  let t=fixU(s+":"+a,x.text);
+  if(a===1&&s!==1&&s!==9){const w0=t.split(" ");if(w0.length>4&&clean(w0[0])==="بسم")t=w0.slice(4).join(" ")}
+  const w=t.split(" ").filter(Boolean),c=w.map((q,i)=>clean(q)?i:-1).filter(i=>i>=0);
+  const k=Math.max(1,Math.min(5,Math.round(c.length*.3))),h=c.sort(()=>Math.random()-.5).slice(0,k).sort((u,v)=>u-v);
+  MU.q={s,n:a,w,h};
+  return"**اختبار حفظ"+(p?" من محفوظاتك":"")+"** — سورة "+N[s-1]+"، آية "+AR(a)+"\n﴿"+w.map((q,i)=>h.includes(i)?"( … )":q).join(" ")+"﴾\nاكتب "+AR(k)+(k===1?" كلمة":" كلمات")+" الناقصة بالترتيب، مفصولة بمسافة.";
+}
+function muQuizCheck(t){
+  const q=MU.q;MU.q=null;const u=t.split(/[\s,،]+/).filter(Boolean),hw=q.h.map(i=>q.w[i]);let sc=0;const bad=[];
+  hw.forEach((w,i)=>{if(nq(u[i]||"")===nq(w))sc++;else bad.push((u[i]?u[i]+" ← ":"")+w)});
+  return"**نتيجتك: "+AR(sc)+" من "+AR(hw.length)+"**"+(bad.length?"\nالصواب: "+bad.join("، "):"\nأحسنت!")+"\n﴿"+q.w.join(" ")+"﴾ [["+q.s+":"+q.n+"]]";
+}
 async function send(t){t=(t||"").trim();if(!t||MU.busy)return;MU.busy=true;$("mus").disabled=true;$("mui").value="";
   const q=box.querySelector(".mqs");if(q)q.remove();
   const ts=Date.now();addMsg("u",esc(t),ts);MU.m.push({r:"u",x:t,t:ts});muSave();
   const w=addMsg("a w","جارٍ البحث في الأثر…");toBottom();
-  try{const o=await ask(MU.h.concat([{role:"user",content:t}]),SYS+ctx(),TOOLS),rt=Date.now();
+  try{let o=await muCmd(t);if(o==null)o=await ask(MU.h.concat([{role:"user",content:t}]),SYS+ctx(),TOOLS);const rt=Date.now();
     w.className="mub a";w.innerHTML=mdr(o);setT(w,rt);addCp(w);
     MU.h.push({role:"user",content:t},{role:"assistant",content:o});MU.m.push({r:"a",x:o,t:rt});muSave();toTop(w)}
   catch(e){w.className="mub a";w.textContent=errMsg(e);setT(w,Date.now());toTop(w)}
