@@ -1912,6 +1912,15 @@ try{if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().th
   const hide=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)};
   const go=()=>setTimeout(hide,Math.max(0,min-(performance.now()-t0)));
   document.readyState==="complete"?go():addEventListener("load",go);setTimeout(hide,5000)})();
+/* منع لوحة الاقتراحات (كلمات المرور / العناوين / الكروت) من الظهور فوق الكيبورد: كل خانات الكتابة بتتعلّم إنها مش نموذج تسجيل */
+(function(){
+  const A={autocomplete:"off",autocapitalize:"off",autocorrect:"off","data-lpignore":"true","data-1p-ignore":"true","data-bwignore":"true","data-form-type":"other"};
+  const fix=e=>{if(e.matches&&e.matches("input,textarea")){for(const k in A)e.setAttribute(k,A[k]);e.setAttribute("name","f"+Math.random().toString(36).slice(2,9))}};
+  const all=r=>{if(r.querySelectorAll)r.querySelectorAll("input,textarea").forEach(fix)};
+  all(document);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){fix(n);all(n)}}))).observe(document.body,{childList:true,subtree:true});
+  const mi=document.getElementById("mui");if(mi){mi.setAttribute("enterkeyhint","send");mi.setAttribute("inputmode","text")}
+})();
 let rbOff=false,rbT=null;
 function resumeUpdate(){
   const r=$("resume");if(!r)return;const x=BM[BM.length-1];
