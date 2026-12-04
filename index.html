@@ -603,6 +603,11 @@ body[data-v="reader"] #mfab{display:none!important}
 /* أيقونة الذكاء الاصطناعي في هيدر مُؤثِّر */
 .mhi{flex:none;color:var(--primary);margin-inline-end:6px;position:relative;top:3px}
 #mqs{flex:none;padding:8px 0;margin-bottom:4px;border-bottom:1px solid var(--line)}
+/* ديسكتوب: عمود مركزي بهوامش جانبية واضحة بدل العرض الكامل */
+@media (min-width:768px){
+  #v-home,#v-det,#stage,header.rd,footer.rd,#bn,#player,#nbar{width:min(720px,calc(100% - 128px));margin-inline:auto}
+  #mfab{left:max(12px,calc(50% - 360px + 12px))}
+}
 </style>
 </head>
 <body>
