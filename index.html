@@ -874,7 +874,8 @@ body[data-v] .pctl>*{order:0!important}
 body[data-v] .pctl>:first-child,body[data-v] .pctl>:last-child{margin-inline:0}
 .pctl .pc>span{display:none!important}
 body.nm #player,body.nhide #player{display:none!important}
-body.nhide #nbar{display:none!important}
+body.nhide #nbar,body.ayhid #nbar{display:none!important}
+body.hide:not(.ayhid) .tip{display:none!important}
 body:not([data-v="reader"]) #player.min{bottom:calc(var(--bnh,0px) + 26px + env(safe-area-inset-bottom,0px))}
 body[data-v="reader"] #player.min{bottom:calc(var(--fh,52px) + 24px + env(safe-area-inset-bottom,0px))}
 </style>
@@ -2297,7 +2298,7 @@ IC.eye='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="curr
 IC.eyeoff='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
 const isRV=a=>RS.has(a.s)||RK.has(a.k)||PGV.has(cur);
 const tipHTML=s=>'<div class="tip"><span class="cap">اضغط على الآية لإظهارها · العين تُظهر الصفحة كلها</span><button class="btn btn-ghost" id="hidexit" type="button">إنهاء الوضع</button></div>';
-function eyeUI(){const b=$("eye"),hid=HID&&!PGV.has(cur);document.body.classList.toggle("hide",HID);b.setAttribute("aria-pressed",hid);b.setAttribute("aria-label",!HID?"إخفاء الآيات (وضع الاختبار)":hid?"إظهار آيات الصفحة كلها":"إخفاء آيات الصفحة");b.innerHTML=hid?IC.eyeoff:IC.eye}
+function eyeUI(){const b=$("eye"),hid=HID&&!PGV.has(cur);document.body.classList.toggle("hide",HID);document.body.classList.toggle("ayhid",hid);b.setAttribute("aria-pressed",hid);b.setAttribute("aria-label",!HID?"إخفاء الآيات (وضع الاختبار)":hid?"إظهار آيات الصفحة كلها":"إخفاء آيات الصفحة");b.innerHTML=hid?IC.eyeoff:IC.eye}
 function applyRV(){
   document.querySelectorAll("#stage .ay").forEach(e=>e.classList.toggle("rv",RS.has(+e.dataset.k.split(":")[0])||RK.has(e.dataset.k)||PGV.has(cur)));
   document.querySelectorAll("#stage .bism").forEach(e=>e.classList.toggle("rv",RS.has(+e.dataset.s)||PGV.has(cur)));
