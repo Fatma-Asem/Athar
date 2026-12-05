@@ -873,7 +873,8 @@ body[data-v] .pctl{justify-content:safe center}
 body[data-v] .pctl>*{order:0!important}
 body[data-v] .pctl>:first-child,body[data-v] .pctl>:last-child{margin-inline:0}
 .pctl .pc>span{display:none!important}
-body.nhide #player,body.nhide #nbar{display:none!important}
+body.nm #player,body.nhide #player{display:none!important}
+body.nhide #nbar{display:none!important}
 body:not([data-v="reader"]) #player.min{bottom:calc(var(--bnh,0px) + 26px + env(safe-area-inset-bottom,0px))}
 body[data-v="reader"] #player.min{bottom:calc(var(--fh,52px) + 24px + env(safe-area-inset-bottom,0px))}
 </style>
@@ -2006,7 +2007,7 @@ function openNote(ty,k,p){
   $("nsh").classList.add("open");nshFit();
   setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(_){ta.focus()}},150);
 }
-function closeNote(){const s=$("nsh");s.classList.remove("open");s.style.top=s.style.height=s.style.bottom="";NE=null;try{document.activeElement.blur()}catch(_){}}
+function closeNote(){const s=$("nsh");s.classList.remove("open");if(NM)setNM(false);s.style.top=s.style.height=s.style.bottom="";NE=null;try{document.activeElement.blur()}catch(_){}}
 $("nta").addEventListener("input",nTaUI);
 $("nshc").onclick=closeNote;
 $("nsh").addEventListener("click",e=>{if(e.target===$("nsh")){const ex=NE&&nGet(NE.id);if($("nta").value.trim()===(ex?ex.x:""))closeNote()}});
