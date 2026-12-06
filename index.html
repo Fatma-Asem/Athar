@@ -951,13 +951,6 @@ body.hide .bism{background:none}
 .page.hs::before{top:12px;bottom:0}
 .page.hs>.page-body{margin-top:30px;padding-top:0}
 .page.hs>.page-body>.surah-banner:first-child{position:absolute;top:0;left:17%;width:66%;height:48px;margin:0;z-index:3;background:var(--bg)}
-
-/* وضع التركيز: أول ضغطة على زر التشغيل بتفتح لوحة التحكم، والضغطة اللي بعدها بتشغّل/توقف */
-body.zen[data-v].zopen #player{width:auto!important;max-width:100%!important;padding:10px 12px!important}
-body.zen[data-v].zopen #player .pfold{grid-template-rows:1fr!important}
-body.zen[data-v].zopen #player .pctl{justify-content:space-between!important;overflow:visible!important;padding:0!important;-webkit-mask-image:none!important;mask-image:none!important}
-body.zen[data-v].zopen #player .pctl>:not(.playbtn){display:flex!important;width:auto!important;min-width:0!important;min-height:44px!important;opacity:1!important;overflow:visible!important;pointer-events:auto!important}
-body.zen[data-v].zopen #player .phandle{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 </style>
 </head>
 <body>
@@ -1796,7 +1789,7 @@ $("psp").onclick=()=>{S.sp=SPD[(SPD.indexOf(S.sp)+1)%SPD.length];lsSet("mushaf:s
 $("pprev").onclick=()=>{if(pl&&!pl.loading&&!pl.err&&pl.i>0)playAt(pl.i-1)};
 $("pnext").onclick=()=>{if(pl&&!pl.loading&&!pl.err&&pl.i<pl.list.length-1)playAt(pl.i+1)};
 let uPause=false;
-$("pp").onclick=()=>{if(document.body.classList.contains("zen")&&!document.body.classList.contains("zopen")){document.body.classList.add("zopen");PMIN=false;lsSet("mushaf:pmin",PMIN);toolsUI();return}if(PMIN){PMIN=false;lsSet("mushaf:pmin",PMIN);toolsUI();return}if(!pl||pl.err){const ay=cache[cur+(TJ?"t":"")]||cache[cur];if(ay&&ay.length)playSurah(ay[0].s,ay[0].n-1);else playSurah(idx(P,cur)+1);return}if(pl.loading)return;if(au.paused){uPause=false;if(au.src&&!au.ended&&!au.error)au.play().catch(()=>{playAt(pl.i)});else playAt(pl.i)}else{uPause=true;au.pause()}};
+$("pp").onclick=()=>{if(PMIN){PMIN=false;lsSet("mushaf:pmin",PMIN);toolsUI();return}if(!pl||pl.err){const ay=cache[cur+(TJ?"t":"")]||cache[cur];if(ay&&ay.length)playSurah(ay[0].s,ay[0].n-1);else playSurah(idx(P,cur)+1);return}if(pl.loading)return;if(au.paused){uPause=false;if(au.src&&!au.ended&&!au.error)au.play().catch(()=>{playAt(pl.i)});else playAt(pl.i)}else{uPause=true;au.pause()}};
 $("px").onclick=()=>{ptok++;au.pause();au.removeAttribute("src");pl=null;markPlay();barUpdate()};
 const prcUI=()=>{const n=(RC.find(r=>r[0]===S.rc)||["",""])[1];$("prcn").textContent=n;const e=$("prcn2");if(e)e.textContent=n};prcUI();
 $("prc").onclick=()=>pick("اختيار الشيخ",RC,S.rc,v=>{S.rc=v;lsSet("mushaf:set",S);prcUI();if(pl)playSurah(pl.s,pl.i)});
@@ -3189,6 +3182,5 @@ document.querySelectorAll("#nv .nvc").forEach(c=>{const i=c.querySelector(".nvq"
 const nsEl=$("nsh");if(nsEl)new MutationObserver(()=>{document.body.classList.toggle("nhide",nsEl.classList.contains("open"));requestAnimationFrame(fabPos)}).observe(nsEl,{attributes:true,attributeFilter:["class"]});
 })();
 </script>
-<script>(function(){var z=document.getElementById("zx");if(z)z.addEventListener("click",function(){document.body.classList.remove("zopen")})})();</script>
 </body>
 </html>
