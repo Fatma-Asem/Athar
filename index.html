@@ -951,6 +951,9 @@ body.hide .bism{background:none}
 .page.hs::before{top:12px;bottom:0}
 .page.hs>.page-body{margin-top:30px;padding-top:0}
 .page.hs>.page-body>.surah-banner:first-child{position:absolute;top:0;left:17%;width:66%;height:48px;margin:0;z-index:3;background:var(--bg)}
+
+/* وضع تكبير الشاشة: البانل مخفي، ويرجع يظهر لما التكبير يتقفل */
+body.zen[data-v] #player{display:none!important}
 </style>
 </head>
 <body>
@@ -1789,7 +1792,7 @@ $("psp").onclick=()=>{S.sp=SPD[(SPD.indexOf(S.sp)+1)%SPD.length];lsSet("mushaf:s
 $("pprev").onclick=()=>{if(pl&&!pl.loading&&!pl.err&&pl.i>0)playAt(pl.i-1)};
 $("pnext").onclick=()=>{if(pl&&!pl.loading&&!pl.err&&pl.i<pl.list.length-1)playAt(pl.i+1)};
 let uPause=false;
-$("pp").onclick=()=>{if(PMIN&&!document.body.classList.contains("zen")){PMIN=false;lsSet("mushaf:pmin",PMIN);toolsUI();return}if(!pl||pl.err){const ay=cache[cur+(TJ?"t":"")]||cache[cur];if(ay&&ay.length)playSurah(ay[0].s,ay[0].n-1);else playSurah(idx(P,cur)+1);return}if(pl.loading)return;if(au.paused){uPause=false;if(au.src&&!au.ended&&!au.error)au.play().catch(()=>{playAt(pl.i)});else playAt(pl.i)}else{uPause=true;au.pause()}};
+$("pp").onclick=()=>{if(PMIN){PMIN=false;lsSet("mushaf:pmin",PMIN);toolsUI();return}if(!pl||pl.err){const ay=cache[cur+(TJ?"t":"")]||cache[cur];if(ay&&ay.length)playSurah(ay[0].s,ay[0].n-1);else playSurah(idx(P,cur)+1);return}if(pl.loading)return;if(au.paused){uPause=false;if(au.src&&!au.ended&&!au.error)au.play().catch(()=>{playAt(pl.i)});else playAt(pl.i)}else{uPause=true;au.pause()}};
 $("px").onclick=()=>{ptok++;au.pause();au.removeAttribute("src");pl=null;markPlay();barUpdate()};
 const prcUI=()=>{const n=(RC.find(r=>r[0]===S.rc)||["",""])[1];$("prcn").textContent=n;const e=$("prcn2");if(e)e.textContent=n};prcUI();
 $("prc").onclick=()=>pick("اختيار الشيخ",RC,S.rc,v=>{S.rc=v;lsSet("mushaf:set",S);prcUI();if(pl)playSurah(pl.s,pl.i)});
