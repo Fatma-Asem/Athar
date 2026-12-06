@@ -670,10 +670,10 @@ body[data-v] .playbtn svg{width:28px;height:28px}
 @keyframes ppulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.6);opacity:0}}
 @keyframes pwait{50%{opacity:.55}}
 /* الحالة المطويّة: زر التشغيل فقط */
-body[data-v] #player.min,body.zen[data-v] #player.min{width:104px;padding:10px;gap:0}
-body[data-v] #player.min .pfold,body.zen[data-v] #player.min .pfold{grid-template-rows:0fr}
-body[data-v] #player.min .pctl,body.zen[data-v] #player.min .pctl{justify-content:center}
-body[data-v] #player.min .pctl>:not(.playbtn){display:none}
+body[data-v] #player.min,body.zen[data-v] #player{width:104px;padding:10px;gap:0}
+body[data-v] #player.min .pfold,body.zen[data-v] #player .pfold{grid-template-rows:0fr}
+body[data-v] #player.min .pctl,body.zen[data-v] #player .pctl{justify-content:center}
+body[data-v] #player.min .pctl>:not(.playbtn),body.zen[data-v] #player .pctl>:not(.playbtn){display:none}
 body.zen[data-v]:not(.playing) #player{display:none}
 body.playing .hint{display:flex}
 @media (min-width:768px){
@@ -784,7 +784,7 @@ body[data-v] .pinfo .cap{font-size:13px;color:var(--ink);font-weight:600}
 /* ===== حركة طيّ/فتح اللوحة: الأزرار تنكمش وتتلاشى مع عرض اللوحة بدل ما تختفي فجأة ===== */
 body[data-v] .phandle{transition:width .32s cubic-bezier(.4,0,.2,1)}
 body[data-v] .pctl>:not(.playbtn){transition:width .32s cubic-bezier(.4,0,.2,1),min-height .32s,opacity .2s}
-body[data-v] #player.min .pctl>:not(.playbtn){display:flex;width:0;min-width:0;min-height:0;opacity:0;overflow:hidden;pointer-events:none}
+body[data-v] #player.min .pctl>:not(.playbtn),body.zen[data-v] #player .pctl>:not(.playbtn){display:flex;width:0;min-width:0;min-height:0;opacity:0;overflow:hidden;pointer-events:none}
 @media (prefers-reduced-motion:reduce){body[data-v] .phandle,body[data-v] .pctl>:not(.playbtn){transition:none}}
 
 /* ===== حجم الخط في الهيدر + الشيخ داخل المزيد ===== */
@@ -1676,7 +1676,7 @@ const IC_PLAY='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColo
 let wasPl=false;
 let PMIN=lsGet("mushaf:pmin",false),pcTouched=false;
 function centerPlay(){const c=document.querySelector("#player .pctl"),p=$("pp");if(!c||!p||PMIN||pcTouched||document.body.dataset.v!=="reader"||document.body.classList.contains("zen"))return;const a=c.getBoundingClientRect(),b=p.getBoundingClientRect();if(!a.width||!b.width)return;const d=(b.left+b.width/2)-(a.left+a.width/2);if(Math.abs(d)>1)c.scrollLeft+=d}
-function toolsUI(){if(window.fabTo)window.fabTo(PMIN);$("player").classList.toggle("min",PMIN);if(!PMIN){pcTouched=false;setTimeout(centerPlay,360)}else{const c=document.querySelector("#player .pctl");if(c)c.scrollLeft=0}const h=$("ptools");h.setAttribute("aria-expanded",!PMIN);h.setAttribute("aria-label",PMIN?"فتح لوحة التحكم":"طيّ لوحة التحكم");$("pp").setAttribute("aria-label",PMIN?"فتح لوحة التحكم":"تشغيل أو إيقاف");setTimeout(()=>{try{nbarPos()}catch(_){}},340)}
+function toolsUI(){if(window.fabTo)window.fabTo(PMIN);$("player").classList.toggle("min",PMIN);if(!PMIN){pcTouched=false;setTimeout(centerPlay,360)}else{const c=document.querySelector("#player .pctl");if(c)c.scrollLeft=0}const h=$("ptools");h.setAttribute("aria-expanded",!PMIN);h.setAttribute("aria-label",PMIN?"فتح لوحة التحكم":"طيّ لوحة التحكم");$("pp").setAttribute("aria-label",PMIN&&!document.body.classList.contains("zen")?"فتح لوحة التحكم":"تشغيل أو إيقاف");setTimeout(()=>{try{nbarPos()}catch(_){}},340)}
 $("ptools").onclick=()=>{PMIN=!PMIN;lsSet("mushaf:pmin",PMIN);toolsUI()};
 toolsUI();
 ["pointerdown","touchstart","wheel"].forEach(ev=>document.querySelector("#player .pctl").addEventListener(ev,()=>{pcTouched=true},{passive:true}));
@@ -1789,7 +1789,7 @@ $("psp").onclick=()=>{S.sp=SPD[(SPD.indexOf(S.sp)+1)%SPD.length];lsSet("mushaf:s
 $("pprev").onclick=()=>{if(pl&&!pl.loading&&!pl.err&&pl.i>0)playAt(pl.i-1)};
 $("pnext").onclick=()=>{if(pl&&!pl.loading&&!pl.err&&pl.i<pl.list.length-1)playAt(pl.i+1)};
 let uPause=false;
-$("pp").onclick=()=>{if(PMIN){PMIN=false;lsSet("mushaf:pmin",PMIN);toolsUI();return}if(!pl||pl.err){const ay=cache[cur+(TJ?"t":"")]||cache[cur];if(ay&&ay.length)playSurah(ay[0].s,ay[0].n-1);else playSurah(idx(P,cur)+1);return}if(pl.loading)return;if(au.paused){uPause=false;if(au.src&&!au.ended&&!au.error)au.play().catch(()=>{playAt(pl.i)});else playAt(pl.i)}else{uPause=true;au.pause()}};
+$("pp").onclick=()=>{if(PMIN&&!document.body.classList.contains("zen")){PMIN=false;lsSet("mushaf:pmin",PMIN);toolsUI();return}if(!pl||pl.err){const ay=cache[cur+(TJ?"t":"")]||cache[cur];if(ay&&ay.length)playSurah(ay[0].s,ay[0].n-1);else playSurah(idx(P,cur)+1);return}if(pl.loading)return;if(au.paused){uPause=false;if(au.src&&!au.ended&&!au.error)au.play().catch(()=>{playAt(pl.i)});else playAt(pl.i)}else{uPause=true;au.pause()}};
 $("px").onclick=()=>{ptok++;au.pause();au.removeAttribute("src");pl=null;markPlay();barUpdate()};
 const prcUI=()=>{const n=(RC.find(r=>r[0]===S.rc)||["",""])[1];$("prcn").textContent=n;const e=$("prcn2");if(e)e.textContent=n};prcUI();
 $("prc").onclick=()=>pick("اختيار الشيخ",RC,S.rc,v=>{S.rc=v;lsSet("mushaf:set",S);prcUI();if(pl)playSurah(pl.s,pl.i)});
