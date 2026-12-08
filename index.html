@@ -501,7 +501,7 @@ body[data-v="doc"] #v-det{display:block}
 .sbar i{min-width:0;box-shadow:0 0 0 1px rgba(28,69,50,.12) inset}
 /* السيرش والتابس ثابتين فوق أثناء سكرول السور / الأجزاء / الأحزاب */
 body[data-v="home"] #v-home{padding-top:0}
-#v-home .hhead{padding-top:var(--s4)}#v-home h1.big{margin-bottom:28px}
+#v-home .hhead{padding-top:var(--s4)}#v-home h1.big{margin-bottom:24px}
 .hstick{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 calc(-1*var(--s5));padding:var(--s2) var(--s5) 8px;transition:box-shadow .2s}
 .hstick .seg{margin-bottom:0}
 #v-home .lhead{margin-top:var(--s1)}
@@ -1931,7 +1931,7 @@ function homeList(){
     }).join("")||'<p class="empty">لا توجد سورة بهذا الاسم. جرّب كلمة أقصر.</p>';
   }else if(htab==="j"){
     const rj=seen&&RP?idx(J,RP.p):-1;
-    h=J.map((p,i)=>'<button class="srow'+(i===rj?" now":"")+'" data-a="juz:'+(i+1)+'"><span class="dia"><b>'+AR(i+1)+'</b></span><span class="sinfo"><strong>الجزء '+ORD[i]+'</strong><span class="cap">الصفحات '+AR(p)+' – '+AR(i<29?J[i+1]-1:604)+'</span>'+(i===rj?'<span class="pills"><i>تقرأ الآن</i></span>':"")+'</span><span class="cal">'+ORD[i]+'</span></button>').join("");
+    h=J.map((p,i)=>'<button class="srow'+(i===rj?" now":"")+'" data-a="juz:'+(i+1)+'"><span class="dia"><b>'+AR(i+1)+'</b></span><span class="sinfo"><strong>الجزء '+ORD[i]+'</strong><span class="cap">الصفحات '+AR(p)+' – '+AR(i<29?J[i+1]-1:604)+'</span>'+(i===rj?'<span class="pills"><i>تقرأ الآن</i></span>':"")+'</span></button>').join("");
   }else{
     const rh=seen&&RP?idx(H,RP.p):-1;
     h=H.map((p,i)=>'<button class="srow'+(i===rh?" now":"")+'" data-a="page:'+p+'"><span class="dia"><b>'+AR(i+1)+'</b></span><span class="sinfo"><strong>الحزب '+AR(i+1)+'</strong><span class="cap">الجزء '+ORD[Math.floor(i/2)]+' · صفحة '+AR(p)+'</span>'+(i===rh?'<span class="pills"><i>تقرأ الآن</i></span>':"")+'</span></button>').join("");
