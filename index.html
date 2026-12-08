@@ -162,7 +162,7 @@ h1.cal.title{font-family:var(--cal);font-size:24px;font-weight:700}
 .stats strong{display:block;font-size:20px;color:var(--ink)}
 .sec{margin:var(--s5) 0 var(--s2);font-size:18px}
 .cta,.cta2{display:block;width:100%;min-height:52px;border-radius:16px;font-weight:700;margin-top:var(--s3)}
-.cta{background:var(--primary);color:var(--on)}.cta2{border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.ctar{display:block}.ctar>button{display:block;width:100%}.cta{background:var(--primary);color:var(--on)}.cta2{border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
 #bn{display:none;border-top:1px solid var(--line);background:var(--bg);padding:var(--s2) var(--s4) var(--s3)}
 body[data-v="home"] #bn,body[data-v="saved"] #bn{display:flex}
 #bn button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--muted);padding:var(--s2) 0;border-radius:14px}
@@ -501,7 +501,7 @@ body[data-v="doc"] #v-det{display:block}
 .sbar i{min-width:0;box-shadow:0 0 0 1px rgba(28,69,50,.12) inset}
 /* السيرش والتابس ثابتين فوق أثناء سكرول السور / الأجزاء / الأحزاب */
 body[data-v="home"] #v-home{padding-top:0}
-#v-home .hhead{padding-top:var(--s4)}
+#v-home .hhead{padding-top:var(--s4)}#v-home h1.big{margin-bottom:28px}
 .hstick{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 calc(-1*var(--s5));padding:var(--s2) var(--s5) 8px;transition:box-shadow .2s}
 .hstick .seg{margin-bottom:0}
 #v-home .lhead{margin-top:var(--s1)}
@@ -1927,7 +1927,7 @@ function homeList(){
     h=(AQ?jumpHTML(AQ):"")+N.map((n,i)=>i).filter(i=>AQ?i===AQ.s-1:(!f||nzs(N[i]).includes(nzs(f))||String(i+1)===f||AR(i+1)===f)).map(i=>{
       const s=i+1,rd=s===rs,lis=s===ls,playing=lis&&(pl.loading||!au.paused);
       const pills=(rd||lis)?'<span class="pills">'+(rd?'<i>تقرأ الآن</i>':"")+(lis?'<i class="l">'+(playing?"يُسمَع الآن":"الاستماع متوقف")+'</i>':"")+'</span>':"";
-      return '<div class="sw'+(rd?" now":"")+'"><button class="srow" data-a="surah:'+s+'"><span class="dia"><b>'+AR(s)+'</b></span><span class="sinfo"><strong>'+(f?hlName(N[i],f):N[i])+'</strong><span class="cap">'+kind(s)+" · "+AR(C[i])+' آية</span>'+pills+'</span><span class="cal">'+N[i]+'</span></button><button class="rbtn'+(playing?" on":"")+'" data-a="play:'+s+'" aria-label="'+(playing?"إيقاف مؤقت":"استماع للسورة")+'">'+(playing?IC_PAUSE:IC_PLAY)+'</button><button class="rbtn" data-a="dl:'+s+'" data-dl="'+s+'" aria-label="تحميل السورة">'+IC.dl+'</button></div>';
+      return '<div class="sw'+(rd?" now":"")+'"><button class="srow" data-a="surah:'+s+'"><span class="dia"><b>'+AR(s)+'</b></span><span class="sinfo"><strong>'+(f?hlName(N[i],f):N[i])+'</strong><span class="cap">'+kind(s)+" · "+AR(C[i])+' آية</span>'+pills+'</span><span class="cal">'+N[i]+'</span></button><button class="rbtn'+(playing?" on":"")+'" data-a="play:'+s+'" aria-label="'+(playing?"إيقاف مؤقت":"استماع للسورة")+'">'+(playing?IC_PAUSE:IC_PLAY)+'</button></div>';
     }).join("")||'<p class="empty">لا توجد سورة بهذا الاسم. جرّب كلمة أقصر.</p>';
   }else if(htab==="j"){
     const rj=seen&&RP?idx(J,RP.p):-1;
@@ -1939,7 +1939,7 @@ function homeList(){
   $("hl").innerHTML=h;dlUI();
 }
 function renderHome(){
-  $("v-home").innerHTML='<div class="hhead"><div class="brand"><span class="logo" role="img" aria-label="أثر ATHAR"></span></div><div class="hbt">'+(isStandalone()?"":'<button class="iconbtn" data-a="install" type="button" aria-label="إضافة المصحف للشاشة الرئيسية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>')+'<button class="iconbtn" data-a="theme" type="button"><span class="thi"></span></button><button class="iconbtn" data-a="saved" aria-label="المحفوظات">'+IC.bm+'</button></div></div><p class="cap">١١٤ سورة · رفيقة أيامك</p><h1 class="big">أيّ سورة تقرأ اليوم؟</h1><div class="hstick" id="hst">'+(htab==="s"?'<label class="search">'+IC.search+'<input id="hq" type="search" placeholder="اسم السورة أو رقمها، أو آية (مثال: البقرة 255)" aria-label="بحث في السور" autocomplete="off"><button class="sclr" id="hqx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></button></label>':'')+'<div class="seg">'+[["s","السور"],["j","الأجزاء"],["h","الأحزاب"]].map(t=>'<button data-a="tab:'+t[0]+'"'+(htab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join("")+'</div></div><div class="lhead cap"><span>بترتيب المصحف</span><span>الاسم · التفاصيل</span></div><div id="hl"></div>';
+  $("v-home").innerHTML='<div class="hhead"><div class="brand"><span class="logo" role="img" aria-label="أثر ATHAR"></span></div><div class="hbt">'+(isStandalone()?"":'<button class="iconbtn" data-a="install" type="button" aria-label="إضافة المصحف للشاشة الرئيسية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>')+'<button class="iconbtn" data-a="theme" type="button"><span class="thi"></span></button><button class="iconbtn" data-a="saved" aria-label="المحفوظات">'+IC.bm+'</button></div></div><h1 class="big">أى سورة رفيقتك اليوم؟</h1><div class="hstick" id="hst">'+(htab==="s"?'<label class="search">'+IC.search+'<input id="hq" type="search" placeholder="اسم السورة أو رقمها، أو آية (مثال: البقرة 255)" aria-label="بحث في السور" autocomplete="off"><button class="sclr" id="hqx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></button></label>':'')+'<div class="seg">'+[["s","السور"],["j","الأجزاء"],["h","الأحزاب"]].map(t=>'<button data-a="tab:'+t[0]+'"'+(htab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join("")+'</div></div><div id="hl"></div>';
   if($("hq")){const q=$("hq"),w=q.closest(".search"),sync=()=>w.classList.toggle("has",!!q.value);q.oninput=()=>{sync();homeList()};$("hqx").onmousedown=e=>e.preventDefault();$("hqx").onclick=()=>{q.value="";sync();homeList();q.focus()}}homeList();themeUI();
   const hv=$("v-home");hv.onscroll=()=>{const hs=$("hst");if(hs)hs.classList.toggle("stuck",hs.getBoundingClientRect().top<=hv.getBoundingClientRect().top+1)};
 }
@@ -1961,7 +1961,7 @@ function renderSurah(s){
   const rc=(RC.find(r=>r[0]===S.rc)||["",""])[1];
   let cta="";
   if(a)cta+='<button class="cta lis" data-a="goplay"><span>الآية التي تُسمَع الآن · آية '+AR(a.n)+'</span><span class="sub">'+rc+" · "+(on?"قيد التشغيل":"متوقف مؤقتًا")+" · صفحة "+AR(a.p)+'</span></button>';
-  cta+='<button class="'+(a?"cta2":"cta")+'" data-a="listen:'+s+'">'+(a?"إعادة الاستماع من أول السورة":"استماع للسورة كاملة")+'</button>';
+  cta+='<div class="ctar"><button class="'+(a?"cta2":"cta")+'" data-a="listen:'+s+'">'+(a?"إعادة الاستماع":"استماع للسورة")+'</button><button class="cta2" data-a="start:'+s+'">قراءة السورة</button></div>';
   $("v-det").innerHTML=dhead("تفاصيل السورة")+'<p class="crumb cap"><button class="lnk" data-a="juz:'+jn+'">الجزء '+ORD[jn-1]+'</button> / سورة '+N[i]+'</p><p class="cap ctr">السورة رقم '+AR(s)+' في المصحف</p><h1 class="cal title">سورة '+N[i]+'</h1><div class="orn"><i></i><b>✦</b><i></i></div><div class="chips"><span class="chip">'+kind(s)+'</span><span class="chip">'+AR(C[i])+' آية</span><span class="chip">الجزء '+AR(jn)+'</span></div><div class="stats"><div><strong>'+AR(st)+'</strong><span class="cap">صفحة البداية</span></div><div><strong>'+(rd?AR(RP.p):"—")+'</strong><span class="cap">متابعة القراءة</span></div><div><strong>'+AR(idx(H,st)+1)+'</strong><span class="cap">الحزب</span></div></div><div id="sbn" data-s="'+s+'"></div>'+cta;
   dlUI();sbnLoad(s);
 }
