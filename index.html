@@ -1802,7 +1802,7 @@ function msPos(){
 ["timeupdate"].forEach(ev=>au.addEventListener(ev,()=>{const t=Date.now();if(t-msLast>1000){msLast=t;msPos()}}));
 ["play","pause","seeked","ratechange","loadedmetadata","durationchange"].forEach(ev=>au.addEventListener(ev,msPos));
 if(msOK){const H=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
-  H("play",()=>{if(pl&&au.paused)$("pp").click()});H("pause",()=>{if(pl&&!au.paused)$("pp").click()});
+  H("play",()=>{if(!pl||pl.loading||pl.err||!au.paused)return;uPause=false;if(au.src&&!au.ended&&!au.error)au.play().catch(()=>playAt(pl.i));else playAt(pl.i)});H("pause",()=>{if(!pl||au.paused)return;uPause=true;au.pause()});
   H("previoustrack",()=>$("pprev").click());H("nexttrack",()=>$("pnext").click());H("stop",()=>{if(pl&&!au.paused)$("pp").click()})}
 const SPD=[0.75,1,1.25,1.5,2],RPL=["إيقاف","آية","سورة"];
 if(!SPD.includes(S.sp))S.sp=1;if(!(S.rp>=0&&S.rp<=2))S.rp=0;
@@ -1890,7 +1890,7 @@ function resumeSys(){
   clearInterval(sysRetry);let n=0;if(pl&&!uPause&&!pl.loading&&!pl.err){pl.note="متوقف مؤقتًا، جارٍ الاستئناف تلقائيًا…";barUpdate()}
   sysRetry=setInterval(()=>{
     n++;
-    if(!pl||pl.loading||pl.err||uPause||au.ended||!au.paused||n>60){clearInterval(sysRetry);if(pl&&pl.note){pl.note=null;barUpdate()}return}
+    if(!pl||pl.loading||pl.err||uPause||au.ended||!au.paused||n>600){clearInterval(sysRetry);if(pl&&pl.note){pl.note=null;barUpdate()}return}
     au.play().then(()=>{clearInterval(sysRetry);if(pl&&pl.note){pl.note=null;barUpdate()}}).catch(()=>{});
   },2000);
 }
@@ -1899,6 +1899,17 @@ au.addEventListener("pause",()=>{
   resumeSys();
 });
 au.addEventListener("playing",()=>{clearInterval(sysRetry);if(pl&&pl.note){pl.note=null;barUpdate()}});
+let stallT=null;
+["waiting","stalled"].forEach(ev=>au.addEventListener(ev,()=>{
+  if(!pl||pl.loading||pl.err||uPause||au.ended||!au.src)return;
+  clearTimeout(stallT);
+  stallT=setTimeout(()=>{
+    if(!pl||uPause||au.ended||!au.src||(!au.paused&&au.readyState>=3))return;
+    const t=au.currentTime,src=au.src;au.src=src;au.currentTime=t;au.play().catch(()=>{});
+  },8000);
+}));
+au.addEventListener("playing",()=>{clearTimeout(stallT)});
+window.addEventListener("online",()=>{if(pl&&!pl.loading&&!pl.err&&!uPause&&au.paused&&!au.ended&&au.src)au.play().catch(()=>{})});
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&pl&&!pl.loading&&!pl.err&&!uPause&&au.paused&&!au.ended&&au.src)au.play().catch(()=>{});
 });
