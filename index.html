@@ -1160,6 +1160,11 @@ body[data-v] #player.min #pmini{align-items:center}
 body[data-v] #player .pmx{transition:opacity .28s cubic-bezier(.4,0,.2,1),transform .28s cubic-bezier(.4,0,.2,1)}
 /* الحالة المقفولة ومفيش سورة شغّالة: الخلفية تتشال وزر التشغيل بس يفضل */
 body[data-v] #player.min.nox{background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding:0!important;width:58px!important;min-width:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.bmk{vertical-align:-2px;margin-inline-start:6px}
+.qc{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--soft);border:1.5px solid var(--gold);color:var(--primary);font-weight:600;font-size:14px}
+.qc b{font-weight:600}
+.qc.qp{background:none;border:0}
+.qc.qp svg{width:44px;height:44px;display:block}
 </style>
 </head>
 <body>
@@ -1893,13 +1898,34 @@ toolsUI();
 ["pointerdown","touchstart","wheel"].forEach(ev=>document.querySelector("#player .pctl").addEventListener(ev,()=>{pcTouched=true},{passive:true}));
 function dockTop(){let t=innerHeight;[$("player"),document.querySelector("footer.rd")].forEach(el=>{if(!el||el.hidden)return;const r=el.getBoundingClientRect();if(r.height>2&&getComputedStyle(el).display!=="none")t=Math.min(t,r.top)});return t}
 let msKey="";const msOK="mediaSession" in navigator;
+/* صورة أثر لإشعار الموبايل وشاشة القفل: الشعار من CSS، ملوّن بلون الهوية على خلفية كريمي */
+let ART=null,artBusy=false;
+function buildArt(){
+  if(ART||artBusy||!msOK)return;
+  const el=document.querySelector(".logo");if(!el)return;
+  const cs=getComputedStyle(el),m=cs.webkitMaskImage||cs.maskImage||"";
+  const u=(m.match(/url\("?([^")]+)"?\)/)||[])[1];if(!u)return;
+  artBusy=true;
+  const im=new Image();
+  im.onload=()=>{try{
+    const S=512,t=document.createElement("canvas");t.width=im.width;t.height=im.height;
+    const tx=t.getContext("2d");tx.drawImage(im,0,0);tx.globalCompositeOperation="source-in";tx.fillStyle="#1C4532";tx.fillRect(0,0,t.width,t.height);
+    const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");
+    x.fillStyle="#FBF9F4";x.fillRect(0,0,S,S);
+    const w=S*0.6,h=w*t.height/t.width;x.drawImage(t,(S-w)/2,(S-h)/2,w,h);
+    ART=c.toDataURL("image/png");msKey="";
+    if(pl)msSync();
+  }catch(e){}finally{artBusy=false}};
+  im.onerror=()=>{artBusy=false};
+  im.src=u;
+}
 function msSync(){
   if(!msOK)return;const ms=navigator.mediaSession;
   try{
     if(!pl){ms.metadata=null;ms.playbackState="none";msKey="";return}
     if(pl.loading||pl.err||!pl.list.length)return;
     const a=pl.list[pl.i],key=pl.s+":"+a.n+":"+S.rc;
-    if(key!==msKey){msKey=key;ms.metadata=new MediaMetadata({title:"سورة "+N[pl.s-1]+" · آية "+AR(a.n),artist:(RC.find(r=>r[0]===S.rc)||["",""])[1],album:"أثر"})}
+    if(key!==msKey){msKey=key;buildArt();ms.metadata=new MediaMetadata({title:"سورة "+N[pl.s-1]+" · آية "+AR(a.n),artist:(RC.find(r=>r[0]===S.rc)||["",""])[1],album:"أثر",artwork:ART?[{src:ART,sizes:"512x512",type:"image/png"}]:[]})}
     ms.playbackState=au.paused?"paused":"playing";
     msPos();
   }catch(e){}
@@ -2236,23 +2262,66 @@ function homeList(){
     const tq=textQ(f);if(tq)textFetch(tq);
     const rs=seen&&RP?RP.s:0,ls=pl&&!pl.err?pl.s:0;
     const AQ=f?parseAyahQ(f):null;
+    const lastBm=BM.length?BM[BM.length-1]:null;
     h=(AQ?jumpHTML(AQ):"")+N.map((n,i)=>i).filter(i=>AQ?i===AQ.s-1:(!f||nzs(N[i]).includes(nzs(f))||String(i+1)===f||AR(i+1)===f)).map(i=>{
       const s=i+1,rd=s===rs,lis=s===ls,playing=lis&&(pl.loading||!au.paused);
       const pills=lis?'<span class="pills">'+(lis?'<i class="l"><span>'+(playing?"تتلى الآن":"التلاوة متوقفة")+'</span><b class="eq'+(playing?" go":"")+'" aria-hidden="true"><u></u><u></u><u></u></b></i>':"")+'</span>':"";
-      return '<div class="sw'+(rd?" now":"")+'"><button class="srow" data-a="surah:'+s+'"><span class="dia"><b>'+AR(s)+'</b></span><span class="sinfo"><strong>'+(f?hlName(N[i],f):N[i])+'</strong><span class="cap">'+kindIc(s)+kind(s)+" · "+AR(C[i])+' آية · صفحة '+AR(P[i])+'</span>'+pills+'</span><span class="cal">'+N[i]+'</span></button><button class="rbtn'+(playing?" on":"")+'" data-a="play:'+s+'" aria-label="'+(playing?"إيقاف مؤقت":"تتلى السورة")+'">'+(playing?IC_PAUSE:IC_PLAY)+'</button></div>';
+      return '<div class="sw'+(rd?" now":"")+'"><button class="srow" data-a="surah:'+s+'"><span class="dia"><b>'+AR(s)+'</b></span><span class="sinfo"><strong>'+(f?hlName(N[i],f):N[i])+(lastBm&&lastBm.s===s?'<svg class="bmk" width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" aria-label="فيها آية محفوظة"><path d="M6 3h12v18l-6-4-6 4z"/></svg>':'')+'</strong><span class="cap">'+kindIc(s)+kind(s)+" · "+AR(C[i])+' آية · صفحة '+AR(P[i])+'</span>'+pills+'</span><span class="cal">'+N[i]+'</span></button><button class="rbtn'+(playing?" on":"")+'" data-a="play:'+s+'" aria-label="'+(playing?"إيقاف مؤقت":"تتلى السورة")+'">'+(playing?IC_PAUSE:IC_PLAY)+'</button></div>';
     }).join("")||(tq?"":'<p class="empty">لا توجد سورة بهذا الاسم. جرّب كلمة أقصر.</p>');
     if(tq)h=textHTML(tq)+h;
   }else if(htab==="j"){
     const rj=seen&&RP?idx(J,RP.p):-1;
     h=J.map((p,i)=>'<button class="srow'+(i===rj?" now":"")+'" data-a="juz:'+(i+1)+'"><span class="dia"><b>'+AR(i+1)+'</b></span><span class="sinfo"><strong>الجزء '+ORD[i]+'</strong><span class="cap">الصفحات '+AR(p)+' – '+AR(i<29?J[i+1]-1:604)+'</span><span class="sstart" data-ps="j:'+(i+1)+':'+p+'"></span></span></button>').join("");
+  }else if(htab==="q"){
+    if(!QIDX&&QERR)h='<div class="empty"><p>تعذّر تحميل الأرباع. تحقق من الاتصال.</p><button class="hitgo2" data-a="qretry" type="button">حاول مرة تانية</button></div>';
+    else if(!QIDX){h='<p class="empty">جارٍ تحميل الأرباع…</p>';if(!QBUSY)loadQIdx().then(()=>{if(htab==="q")homeList()});}
+    else h=QIDX.map(r=>{const sub=(r.q-1)%4,hz=Math.ceil(r.q/4);
+      const ic=sub===0?'<span class="qc"><b>'+AR(hz)+'</b></span>':'<span class="qc qp">'+qPie(sub)+'</span>';
+      return '<button class="srow" data-a="ayah:'+r.s+'-'+r.n+'">'+ic+'<span class="sinfo"><strong>'+esc(r.w)+(r.more?' …':'')+'</strong><span class="cap">'+esc(N[r.s-1])+' · صفحة '+AR(r.pg)+' · الجزء '+ORD[r.j-1]+'</span></span></button>';
+    }).join("");
   }else{
     const rh=seen&&RP?idx(H,RP.p):-1;
     h=H.map((p,i)=>'<button class="srow'+(i===rh?" now":"")+'" data-a="page:'+p+'"><span class="dia"><b>'+AR(i+1)+'</b></span><span class="sinfo"><strong>الحزب '+AR(i+1)+'</strong><span class="cap">الجزء '+ORD[Math.floor(i/2)]+' · صفحة '+AR(p)+'</span><span class="sstart" data-ps="h:'+(i+1)+':'+p+'"></span></span></button>').join("");
   }
   $("hl").innerHTML=h;dlUI();if(htab==="j"||htab==="h")fillStarts();
 }
+/* أيقونة الربع (١/٤) والنصف (٢/٤) وثلاثة الأرباع بألوان الهوية */
+function qPie(sub){
+  const f=sub/4,th=2*Math.PI*f,x=20+15*Math.sin(th),y=20-15*Math.cos(th),large=f>0.5?1:0;
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="var(--soft)" stroke="var(--gold)" stroke-width="1.5"/><path d="M20 20L20 5A15 15 0 '+large+' 1 '+x.toFixed(2)+' '+y.toFixed(2)+'Z" fill="var(--primary)"/></svg>';
+}
+/* فهرس الأرباع: أول آية في كل ربع (٢٤٠ ربع)، بيتحمّل مرة واحدة ويتخزّن على الجهاز */
+let QIDX=lsGet("mushaf:qidx3",null),QBUSY=false,QERR=false;
+if(!Array.isArray(QIDX)||QIDX.length!==240||QIDX.some(x=>!x||!x.s))QIDX=null;
+/* الأرباع بتتبني من صفحات المصحف اللي التطبيق بيحمّلها أصلاً (كل آية فيها رقم ربعها)، فمفيش endpoint إضافي */
+async function loadQIdx(){
+  if(QBUSY||(QIDX&&QIDX.length===240))return;
+  QBUSY=true;QERR=false;
+  const seen=new Array(241).fill(null);
+  const first3=t=>String(t||"").replace(/<[^>]+>/g,"").trim().split(/\s+/);
+  try{
+    const pgs=[];for(let p=1;p<=TOTAL;p++)pgs.push(p);
+    /* صفحة صفحة بمعدل بطيء، ولو صفحة فشلت بنعيد محاولتها عشان الأرباع ماتبقاش ناقصة */
+    const getPage=async p=>{for(let t=0;t<4;t++){try{const ay=await load(p);if(ay&&ay.length)return ay}catch(e){}await new Promise(r=>setTimeout(r,400*(t+1)))}return null};
+    for(let i=0;i<pgs.length;i+=4){
+      const part=await Promise.all(pgs.slice(i,i+4).map(getPage));
+      part.forEach((ay,j)=>{
+        if(!ay)return;
+        ay.forEach(a=>{
+          if(!a.q||seen[a.q])return;
+          const w=first3(a.t);
+          seen[a.q]={q:a.q,s:a.s,n:a.n,pg:pgs[i+j],j:a.j,w:w.slice(0,3).join(" "),more:w.length>3};
+        });
+      });
+    }
+    const out=seen.slice(1);
+    if(out.filter(Boolean).length===240){QIDX=out;lsSet("mushaf:qidx3",QIDX)}
+    else{QIDX=null;QERR=true}
+  }catch(e){QIDX=null;QERR=true}
+  finally{QBUSY=false}
+}
 function renderHome(){
-  $("v-home").innerHTML='<div class="hhead"><div class="brand"><span class="logo" role="img" aria-label="أثر ATHAR"></span></div><div class="hbt">'+(isStandalone()?"":'<button class="iconbtn" data-a="install" type="button" aria-label="إضافة المصحف للشاشة الرئيسية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>')+'<button class="iconbtn" data-a="theme" type="button"><span class="thi"></span></button><button class="iconbtn" data-a="saved" aria-label="المحفوظات">'+IC.bm+'</button></div></div><h1 class="big">أى سورة رفيقتك اليوم؟</h1><div class="hstick" id="hst">'+(htab==="s"?'<label class="search">'+IC.search+'<input id="hq" type="search" placeholder="اسم السورة أو رقمها، أو آية (مثال: البقرة 255)" aria-label="بحث في السور" autocomplete="off"><button class="sclr" id="hqx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></button></label>':'')+'<div class="seg">'+[["s","السور"],["j","الأجزاء"],["h","الأحزاب"]].map(t=>'<button data-a="tab:'+t[0]+'"'+(htab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join("")+'</div></div><div id="hl"></div>';
+  $("v-home").innerHTML='<div class="hhead"><div class="brand"><span class="logo" role="img" aria-label="أثر ATHAR"></span></div><div class="hbt">'+(isStandalone()?"":'<button class="iconbtn" data-a="install" type="button" aria-label="إضافة المصحف للشاشة الرئيسية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>')+'<button class="iconbtn" data-a="theme" type="button"><span class="thi">'+(isDark()?IC.sun:IC.moon)+'</span></button><button class="iconbtn" data-a="saved" aria-label="المحفوظات">'+IC.bm+'</button></div></div><h1 class="big">أى سورة رفيقتك اليوم؟</h1><div class="hstick" id="hst">'+(htab==="s"?'<label class="search">'+IC.search+'<input id="hq" type="search" placeholder="اسم السورة أو رقمها، أو آية (مثال: البقرة 255)" aria-label="بحث في السور" autocomplete="off"><button class="sclr" id="hqx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg></button></label>':'')+'<div class="seg">'+[["s","السور"],["j","الأجزاء"],["h","الأحزاب"],["q","الأرباع"]].map(t=>'<button data-a="tab:'+t[0]+'"'+(htab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join("")+'</div></div><div id="hl"></div>';
   if($("hq")){const q=$("hq"),w=q.closest(".search"),sync=()=>w.classList.toggle("has",!!q.value);q.oninput=()=>{sync();homeList()};$("hqx").onmousedown=e=>e.preventDefault();$("hqx").onclick=()=>{q.value="";sync();homeList();q.focus()}}homeList();themeUI();
   const hv=$("v-home");hv.onscroll=()=>{const hs=$("hst");if(hs)hs.classList.toggle("stuck",hs.getBoundingClientRect().top<=hv.getBoundingClientRect().top+1)};
 }
@@ -2691,6 +2760,7 @@ document.addEventListener("click",e=>{
   else if(a==="surah")nav("surah",+x);
   else if(a==="ayah"){const q=x.split("-");jumpAyah(+q[0],+q[1])}
   else if(a==="hits")openHits(+x)
+   else if(a==="qretry"){QERR=false;homeList()}
   else if(a==="juz")nav("juz",+x);
   else if(a==="page")show(+x);
   else if(a==="tab"){htab=x;renderHome()}
