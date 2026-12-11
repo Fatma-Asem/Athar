@@ -2216,6 +2216,8 @@ function textHTML(q){
 }
 /* أول آية في الجزء أو الحزب: أول ٣ كلمات واضحة، والباقي باهت ومقطوع */
 let STok=0;
+/* نص عادي للمعاينة: بيشيل وسوم الـHTML وعلامات التجويد زي [h:4769[ ... ] */
+const plainAy=t=>String(t||"").replace(/<[^>]+>/g,"").replace(/\[[a-z]{1,2}(?::\d+)?\[/g,"").replace(/[\[\]]/g,"").trim();
 async function fillStarts(){
   const my=++STok,els=[...document.querySelectorAll("[data-ps]")];
   for(const el of els){
@@ -2225,7 +2227,7 @@ async function fillStarts(){
       const ay=await load(+pg);
       if(my!==STok)return;
       const a=ay.find(x=>kind==="j"?x.j===+n:x.h===+n);if(!a)continue;
-      const w=a.t.replace(/<[^>]+>/g,"").trim().split(/\s+/),first=w.slice(0,3).join(" "),rest=w.slice(3).join(" ");
+      const w=plainAy(a.t).split(/\s+/),first=w.slice(0,3).join(" "),rest=w.slice(3).join(" ");
       el.innerHTML='<b>'+esc(first)+'</b>'+(rest?' …':'');
     }catch(e){}
   }
@@ -2292,14 +2294,14 @@ function qPie(sub){
   return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="var(--soft)" stroke="var(--gold)" stroke-width="1.5"/><path d="M20 20L20 5A15 15 0 '+large+' 1 '+x.toFixed(2)+' '+y.toFixed(2)+'Z" fill="var(--primary)"/></svg>';
 }
 /* فهرس الأرباع: أول آية في كل ربع (٢٤٠ ربع)، بيتحمّل مرة واحدة ويتخزّن على الجهاز */
-let QIDX=lsGet("mushaf:qidx3",null),QBUSY=false,QERR=false;
+let QIDX=lsGet("mushaf:qidx4",null),QBUSY=false,QERR=false;
 if(!Array.isArray(QIDX)||QIDX.length!==240||QIDX.some(x=>!x||!x.s))QIDX=null;
 /* الأرباع بتتبني من صفحات المصحف اللي التطبيق بيحمّلها أصلاً (كل آية فيها رقم ربعها)، فمفيش endpoint إضافي */
 async function loadQIdx(){
   if(QBUSY||(QIDX&&QIDX.length===240))return;
   QBUSY=true;QERR=false;
   const seen=new Array(241).fill(null);
-  const first3=t=>String(t||"").replace(/<[^>]+>/g,"").trim().split(/\s+/);
+  const first3=t=>plainAy(t).split(/\s+/);
   try{
     const pgs=[];for(let p=1;p<=TOTAL;p++)pgs.push(p);
     /* صفحة صفحة بمعدل بطيء، ولو صفحة فشلت بنعيد محاولتها عشان الأرباع ماتبقاش ناقصة */
@@ -2316,7 +2318,7 @@ async function loadQIdx(){
       });
     }
     const out=seen.slice(1);
-    if(out.filter(Boolean).length===240){QIDX=out;lsSet("mushaf:qidx3",QIDX)}
+    if(out.filter(Boolean).length===240){QIDX=out;lsSet("mushaf:qidx4",QIDX)}
     else{QIDX=null;QERR=true}
   }catch(e){QIDX=null;QERR=true}
   finally{QBUSY=false}
